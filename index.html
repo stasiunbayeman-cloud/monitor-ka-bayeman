@@ -28,7 +28,7 @@ td{border:1px solid #999;padding:4px 6px;white-space:pre-wrap;overflow-wrap:anyw
   }
 }
 
-.kedip-bayeman {
+.baris-kedip td {
   animation: kedipBayeman 0.8s infinite;
   font-weight: bold;
 }
@@ -250,8 +250,8 @@ function updateAlerts(ws) {
     sekarang.getHours() * 60 + sekarang.getMinutes();
 
   // Hapus kedipan sebelumnya
-  document.querySelectorAll(".kedip-bayeman")
-    .forEach(el => el.classList.remove("kedip-bayeman"));
+document.querySelectorAll(".baris-kedip")
+  .forEach(el => el.classList.remove("baris-kedip"));
 
   // Kolom L = DAT Bayeman, M = BRK Bayeman
   for (let r = 8; r <= activeSheet.rowCount; r++) {
@@ -270,7 +270,7 @@ function updateAlerts(ws) {
           '[data-row="' + r + '"][data-col="' + c + '"]'
         );
 
-        if (td) td.classList.add("kedip-bayeman");
+        if (td) td.closest("tr").classList.add("baris-kedip");
       }
     }
   }
