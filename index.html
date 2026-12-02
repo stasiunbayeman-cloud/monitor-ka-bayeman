@@ -1,84 +1,182 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MONITORING KA STASIUN BAYEMAN</title>
+<title>Monitoring KA Stasiun Bayeman</title>
 <style>
-body{font-family:Arial,sans-serif;background:#eef2f7;margin:0;padding:16px}
-header{background:#12345a;color:white;padding:18px;border-radius:10px;text-align:center}
-h1{font-size:23px;margin:0}
-#jam{font-size:25px;font-weight:bold;margin-top:10px}
-.info{background:white;padding:12px;margin:12px 0;border-radius:8px}
-table{border-collapse:collapse;background:white;width:100%;font-size:13px}
-th{background:#174a7e;color:white;position:sticky;top:0}
-th,td{border:1px solid #aaa;padding:9px;text-align:center;white-space:nowrap}
-tr:nth-child(even){background:#eaf1f8}
-@keyframes kedip{50%{background:#ff2525;color:white}}
-.peringatan{animation:kedip .7s infinite;font-weight:bold}
-.container{overflow:auto;max-height:70vh}
-button{padding:10px 16px;background:#174a7e;color:white;border:0;border-radius:6px;cursor:pointer}
+*{box-sizing:border-box}
+body{margin:0;background:#e9edf2;font-family:Arial,sans-serif;color:#17212b}
+header{background:#12345a;color:white;text-align:center;padding:15px}
+header h1{font-size:23px;margin:5px}
+#clock{font-size:25px;font-weight:bold;margin-top:8px}
+.toolbar{background:white;padding:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+button{padding:9px 15px;background:#174a7e;color:white;border:0;border-radius:5px;cursor:pointer}
+#status{font-size:13px;color:#444}
+.tabs{display:flex;gap:5px;padding:8px;background:#dce4ed;overflow:auto}
+.tabs button{white-space:nowrap}
+.tabs button.active{background:#e5a000;color:#111}
+.sheet-wrap{overflow:auto;background:white;height:calc(100vh - 180px);border-top:1px solid #aaa}
+table{border-collapse:collapse;table-layout:fixed;background:white}
+td{border:1px solid #999;padding:4px 6px;white-space:pre-wrap;overflow-wrap:anywhere;vertical-align:middle;font-size:12px}
+@media(max-width:600px){header h1{font-size:18px}.sheet-wrap{height:calc(100vh - 205px)}}
 </style>
 </head>
 <body>
 <header>
 <h1>MONITORING PERJALANAN KA</h1>
 <h2>STASIUN BAYEMAN</h2>
-<div id="jam">00:00:00</div>
+<div id="clock">00:00:00</div>
 </header>
-
-<div class="info">
-  <b>MONITORING GAPEKA 2026</b>
-  <p id="status">Menunggu data jadwal...</p>
-  <input type="file" id="file" accept=".xlsx,.xls,.csv">
-  <p><small>Pilih file Excel jadwal GAPEKA untuk menampilkan tabel.</small></p>
+<div class="toolbar">
+<button onclick="loadWorkbook()">Muat Ulang Jadwal</button>
+<span id="status">Mengambil jadwal.xlsx...</span>
+</div>
+<div class="tabs" id="tabs"></div>
+<div class="sheet-wrap" id="sheetWrap">
+<table id="sheet"></table>
 </div>
 
-<div class="container">
-<table id="tabel">
-<thead><tr id="kepala"></tr></thead>
-<tbody id="isi"></tbody>
-</table>
-</div>
-
-<script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 <script>
-function updateJam(){
- const d=new Date();
- document.getElementById("jam").textContent=
- d.toLocaleTimeString("id-ID",{hour12:false});
+function clock(){
+ document.getElementById("clock").textContent=
+ new Date().toLocaleTimeString("id-ID",{hour12:false});
 }
-setInterval(updateJam,1000);updateJam();
+setInterval(clock,1000);clock();
 
-document.getElementById("file").addEventListener("change",function(e){
- const f=e.target.files[0];
- if(!f)return;
- const reader=new FileReader();
- reader.onload=function(evt){
-  const data=new Uint8Array(evt.target.result);
-  const wb=XLSX.read(data,{type:"array"});
-  const sheet=wb.Sheets[wb.SheetNames[0]];
-  const rows=XLSX.utils.sheet_to_json(sheet,{header:1,defval:""});
-  if(!rows.length)return;
-  document.getElementById("kepala").innerHTML="";
-  rows[0].forEach(x=>{
-   document.getElementById("kepala").innerHTML+="<th>"+x+"</th>";
-  });
-  document.getElementById("isi").innerHTML="";
-  rows.slice(1).forEach(row=>{
-   let tr=document.createElement("tr");
-   row.forEach(x=>{
-    let td=document.createElement("td");
-    td.textContent=x;
-    tr.appendChild(td);
-   });
-   document.getElementById("isi").appendChild(tr);
-  });
-  document.getElementById("status").textContent=
-   "Data berhasil dimuat: "+(rows.length-1)+" perjalanan KA.";
+let workbook;
+function color(c){
+ if(!c)return null;
+ let v=c.argb||c.rgb;
+ if(!v)return null;
+ return "#"+v.slice(-6);
+}
+function borderStyle(b){
+ if(!b||!b.style)return "1px solid #999";
+ const styles={
+ thin:"1px solid",medium:"2px solid",thick:"3px solid",
+ double:"3px double",dotted:"1px dotted",dashed:"1px dashed",
+ hair:"1px solid"
  };
- reader.readAsArrayBuffer(f);
-});
+ return (styles[b.style]||"1px solid")+" "+(color(b.color)||"#777");
+}
+function cellText(cell){
+ let v=cell.value;
+ if(v===null||v===undefined)return "";
+ if(v instanceof Date){
+  if(cell.numFmt && /h|m|s/i.test(cell.numFmt)){
+   return v.toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit",hour12:false});
+  }
+  return v.toLocaleDateString("id-ID");
+ }
+ if(typeof v==="object"){
+  if(v.richText)return v.richText.map(x=>x.text).join("");
+  if(v.text)return v.text;
+  if(v.result!==undefined)return String(v.result);
+ }
+ return cell.text!==undefined?cell.text:String(v);
+}
+function renderSheet(ws){
+ const table=document.getElementById("sheet");
+ table.innerHTML="";
+ table.style.width="max-content";
+ const maxRow=ws.rowCount;
+ const maxCol=ws.columnCount;
+ const colgroup=document.createElement("colgroup");
+ for(let c=1;c<=maxCol;c++){
+  const col=document.createElement("col");
+  const w=ws.getColumn(c).width||12;
+  col.style.width=Math.max(35,w*7)+"px";
+  colgroup.appendChild(col);
+ }
+ table.appendChild(colgroup);
+
+ const merges={};
+ ws.model.merges?.forEach(range=>{
+  const m=range.match(/([A-Z]+)(\d+):([A-Z]+)(\d+)/);
+  if(!m)return;
+  function colNum(s){let n=0;for(const ch of s)n=n*26+ch.charCodeAt(0)-64;return n;}
+  const c1=colNum(m[1]),r1=+m[2],c2=colNum(m[3]),r2=+m[4];
+  merges[r1+","+c1]={rowSpan:r2-r1+1,colSpan:c2-c1+1};
+  for(let r=r1;r<=r2;r++)for(let c=c1;c<=c2;c++){
+   if(r!==r1||c!==c1)merges[r+","+c]="skip";
+  }
+ });
+
+ for(let r=1;r<=maxRow;r++){
+  const row=ws.getRow(r);
+  const tr=document.createElement("tr");
+  if(row.height)tr.style.height=(row.height*1.333)+"px";
+  for(let c=1;c<=maxCol;c++){
+   if(merges[r+","+c]==="skip")continue;
+   const cell=row.getCell(c);
+   const td=document.createElement("td");
+   const merge=merges[r+","+c];
+   if(merge){td.rowSpan=merge.rowSpan;td.colSpan=merge.colSpan;}
+   td.textContent=cellText(cell);
+   const s=cell.style||{};
+   if(s.font){
+    if(s.font.bold)td.style.fontWeight="bold";
+    if(s.font.italic)td.style.fontStyle="italic";
+    if(s.font.size)td.style.fontSize=s.font.size+"pt";
+    if(s.font.name)td.style.fontFamily=s.font.name;
+    if(s.font.color)td.style.color=color(s.font.color)||"";
+    if(s.font.underline)td.style.textDecoration="underline";
+   }
+   if(s.fill&&s.fill.fgColor){
+    td.style.backgroundColor=color(s.fill.fgColor)||"";
+   }
+   if(s.alignment){
+    td.style.textAlign=s.alignment.horizontal||"center";
+    td.style.verticalAlign=s.alignment.vertical||"middle";
+    if(s.alignment.wrapText)td.style.whiteSpace="pre-wrap";
+    if(s.alignment.textRotation)td.style.writingMode="vertical-rl";
+   }
+   if(s.border){
+    for(const side of ["top","bottom","left","right"]){
+     if(s.border[side])td.style["border"+side[0].toUpperCase()+side.slice(1)]=borderStyle(s.border[side]);
+    }
+   }
+   if(s.numFmt && /h:mm/i.test(s.numFmt))td.style.textAlign="center";
+   tr.appendChild(td);
+  }
+  table.appendChild(tr);
+ }
+}
+function showTabs(){
+ const tabs=document.getElementById("tabs");
+ tabs.innerHTML="";
+ workbook.eachSheet(ws=>{
+  const b=document.createElement("button");
+  b.textContent=ws.name;
+  b.onclick=()=>{
+   document.querySelectorAll(".tabs button").forEach(x=>x.classList.remove("active"));
+   b.classList.add("active");
+   renderSheet(ws);
+   document.getElementById("status").textContent="Sheet aktif: "+ws.name;
+  };
+  tabs.appendChild(b);
+  if(ws.id===workbook.worksheets[0].id)b.click();
+ });
+}
+async function loadWorkbook(){
+ const status=document.getElementById("status");
+ status.textContent="Memuat file Excel...";
+ try{
+  const response=await fetch("jadwal.xlsx?v="+Date.now());
+  if(!response.ok)throw new Error("File jadwal.xlsx tidak ditemukan. Periksa nama file di GitHub.");
+  const buffer=await response.arrayBuffer();
+  workbook=new ExcelJS.Workbook();
+  await workbook.xlsx.load(buffer);
+  showTabs();
+  status.textContent="Jadwal berhasil dimuat: "+workbook.worksheets.length+" sheet.";
+ }catch(err){
+  status.textContent="Gagal: "+err.message;
+ }
+}
+loadWorkbook();
 </script>
 </body>
 </html>
