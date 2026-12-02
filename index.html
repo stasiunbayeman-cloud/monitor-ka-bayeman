@@ -223,9 +223,9 @@ aturZoom();
 function waktuKeMenit(cell) {
   const v = cell.value;
 
-  if (v instanceof Date) {
-    return v.getHours() * 60 + v.getMinutes();
-  }
+if (v instanceof Date) {
+  return v.getUTCHours() * 60 + v.getUTCMinutes();
+}
 
   if (typeof v === "number") {
     return Math.round((v % 1) * 1440) % 1440;
