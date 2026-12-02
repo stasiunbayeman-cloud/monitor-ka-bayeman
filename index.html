@@ -269,9 +269,9 @@ document.querySelectorAll(".baris-kedip")
         const td = document.querySelector(
           '[data-row="' + r + '"][data-col="' + c + '"]'
         );
-
-        if (td) td.closest("tr").classList.add("baris-kedip");
-      }
+if (td) {
+  td.closest("tr").classList.add("baris-kedip");
+}
     }
   }
 }
