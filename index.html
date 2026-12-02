@@ -80,12 +80,12 @@ function borderStyle(b){
 function cellText(cell){
  let v=cell.value;
  if(v===null||v===undefined)return "";
- if(v instanceof Date){
+if(v instanceof Date){
   if(cell.numFmt && /h|m|s/i.test(cell.numFmt)){
-   return v.toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit",hour12:false});
+   return cell.text;
   }
   return v.toLocaleDateString("id-ID");
- }
+}
  if(typeof v==="object"){
   if(v.richText)return v.richText.map(x=>x.text).join("");
   if(v.text)return v.text;
