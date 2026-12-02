@@ -31,6 +31,10 @@ td{border:1px solid #999;padding:4px 6px;white-space:pre-wrap;overflow-wrap:anyw
 </header>
 <div class="toolbar">
 <button onclick="loadWorkbook()">Muat Ulang Jadwal</button>
+<button onclick="ubahZoom(-0.05)">− Zoom</button>
+<button onclick="ubahZoom(0.05)">+ Zoom</button>
+<button onclick="pasLayar()">Pas Layar</button>
+<span id="zoomInfo">Zoom 70%</span>
 <span id="status">Mengambil jadwal.xlsx...</span>
 </div>
 <div class="tabs" id="tabs"></div>
@@ -176,6 +180,30 @@ async function loadWorkbook(){
   status.textContent="Gagal: "+err.message;
  }
 }
+ let ukuranZoom = 0.70;
+
+function aturZoom(){
+ document.getElementById("sheet").style.zoom=ukuranZoom;
+ document.getElementById("zoomInfo").textContent=
+ "Zoom "+Math.round(ukuranZoom*100)+"%";
+}
+
+function ubahZoom(nilai){
+ ukuranZoom=Math.max(0.30,Math.min(1.50,ukuranZoom+nilai));
+ aturZoom();
+}
+
+function pasLayar(){
+ const sheet=document.getElementById("sheet");
+ const wrap=document.getElementById("sheetWrap");
+ sheet.style.zoom=1;
+ const lebar=sheet.getBoundingClientRect().width;
+ ukuranZoom=Math.min(1,wrap.clientWidth/lebar);
+ ukuranZoom=Math.max(0.30,ukuranZoom);
+ aturZoom();
+}
+
+aturZoom();
 loadWorkbook();
 </script>
 </body>
