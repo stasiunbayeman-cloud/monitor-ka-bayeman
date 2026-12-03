@@ -57,7 +57,6 @@ td{border:1px solid #999;padding:4px 6px;white-space:pre-wrap;overflow-wrap:anyw
   <span id="status">Mengambil jadwal.xlsx...</span>
 </div>
 
-<div class="tabs" id="tabs"></div>
 
 <div class="sheet-wrap" id="sheetWrap">
   <table id="sheet"></table>
@@ -236,33 +235,6 @@ function renderSheet(ws){
   }
 }
 
-function showTabs(){
-  const tabs=document.getElementById("tabs");
-  tabs.innerHTML="";
-
-  workbook.eachSheet(ws=>{
-    const b=document.createElement("button");
-    b.textContent=ws.name;
-
-    b.onclick=()=>{
-      document.querySelectorAll(".tabs button").forEach(x=>{
-        x.classList.remove("active");
-      });
-
-      b.classList.add("active");
-      renderSheet(ws);
-      updateAlerts(ws);
-
-      document.getElementById("status").textContent=
-        "Sheet aktif: "+ws.name;
-    };
-
-    tabs.appendChild(b);
-
-    if(ws.id===workbook.worksheets[0].id)b.click();
-  });
-}
-
 async function loadWorkbook(){
   const status=document.getElementById("status");
   status.textContent="Memuat file Excel...";
@@ -271,7 +243,7 @@ async function loadWorkbook(){
     const response=await fetch("jadwal.xlsx?v="+Date.now());
 
     if(!response.ok){
-      throw new Error("File jadwal.xlsx tidak ditemukan. Periksa nama file di GitHub.");
+      throw new Error("File jadwal.xlsx tidak ditemukan.");
     }
 
     const buffer=await response.arrayBuffer();
@@ -279,15 +251,22 @@ async function loadWorkbook(){
     workbook=new ExcelJS.Workbook();
     await workbook.xlsx.load(buffer);
 
-    showTabs();
+    // Langsung tampilkan DAFTAR WAKTU GAPEKA 2026
+    activeSheet=workbook.getWorksheet("DAFTAR WAKTU GAPEKA 2026");
 
-    status.textContent=
-      "Jadwal berhasil dimuat: "+workbook.worksheets.length+" sheet.";
+    if(!activeSheet){
+      throw new Error("Sheet DAFTAR WAKTU GAPEKA 2026 tidak ditemukan.");
+    }
+
+    renderSheet(activeSheet);
+    updateAlerts(activeSheet);
+
+    status.textContent="Jadwal aktif: "+activeSheet.name;
+
   }catch(err){
     status.textContent="Gagal: "+err.message;
   }
 }
-
 let ukuranZoom=0.70;
 
 function aturZoom(){
