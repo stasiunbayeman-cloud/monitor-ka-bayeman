@@ -120,7 +120,7 @@ td{
 #status {
   display: none !important;
 }
-  #clock {
+#clock {
   position: fixed;
   top: 8px;
   left: 50%;
@@ -130,6 +130,9 @@ td{
   color: white;
   padding: 6px 14px;
   border-radius: 6px;
+  cursor: move;
+  user-select: none;
+  touch-action: none;
 }
   /* Garis pemisah kolom agar warna kedip tidak tampak bocor */
 #sheet td {
@@ -544,6 +547,45 @@ function updateAlerts(ws){
 
 setInterval(()=>updateAlerts(),1000);
 loadWorkbook();
+  // JAM BISA DIGESER DENGAN MOUSE
+const jamGeser = document.getElementById("clock");
+
+if (jamGeser) {
+  let sedangGeser = false;
+  let selisihX = 0;
+  let selisihY = 0;
+
+  jamGeser.addEventListener("pointerdown", function(e) {
+    sedangGeser = true;
+
+    const posisi = jamGeser.getBoundingClientRect();
+
+    // Ubah posisi awal dari tengah menjadi koordinat layar
+    jamGeser.style.left = posisi.left + "px";
+    jamGeser.style.top = posisi.top + "px";
+    jamGeser.style.transform = "none";
+
+    selisihX = e.clientX - posisi.left;
+    selisihY = e.clientY - posisi.top;
+
+    jamGeser.setPointerCapture(e.pointerId);
+    e.preventDefault();
+  });
+
+  jamGeser.addEventListener("pointermove", function(e) {
+    if (!sedangGeser) return;
+
+    jamGeser.style.left = (e.clientX - selisihX) + "px";
+    jamGeser.style.top = (e.clientY - selisihY) + "px";
+  });
+
+  function berhentiGeser() {
+    sedangGeser = false;
+  }
+
+  jamGeser.addEventListener("pointerup", berhentiGeser);
+  jamGeser.addEventListener("pointercancel", berhentiGeser);
+}
 </script>
 </body>
 </html>
