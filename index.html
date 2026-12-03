@@ -200,8 +200,10 @@ td{
 #sheet tr:last-child td {
   border-bottom: none !important;
 }
-  /* Hilangkan garis pada sel Excel yang kosong */
-
+/* Hilangkan garis vertikal mulai baris 45 ke bawah */
+#sheet tr.below-table td {
+  border-right: none !important;
+}
 </style>
 </head>
 
@@ -430,6 +432,9 @@ if(
   for(let r=1;r<=maxRow;r++){
     const row=ws.getRow(r);
     const tr=document.createElement("tr");
+    if(r>=45){
+  tr.classList.add("below-table");
+}
     if(headerRow>0 && r<headerRow){
   tr.classList.add("above-header");
 }
