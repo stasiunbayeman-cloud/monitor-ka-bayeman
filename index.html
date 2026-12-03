@@ -185,9 +185,14 @@ td{
     padding: 5px 10px;
   }
 }
-/* Garis vertikal pada tabel */
-#sheet td {
-  border-right: 1px solid #999 !important;
+/* Hilangkan garis vertikal di atas tabel */
+#sheet tr.above-header td {
+  border-right: none !important;
+}
+
+/* Hilangkan garis vertikal di bawah tabel mulai baris 45 */
+#sheet tr.below-table td {
+  border-right: none !important;
 }
 
 /* Kotak informasi di bawah jam geser */
