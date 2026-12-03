@@ -190,39 +190,7 @@ td{
   border-right: 1px solid #999 !important;
 }
 
-/* Hilangkan garis vertikal di atas kepala tabel */
-#sheet tr.above-header td {
-  border-right: none !important;
-}
-/* Hilangkan garis paling atas dan paling bawah tabel */
-#sheet {
-  border-top: none !important;
-  border-bottom: none !important;
-}
-
-#sheet tr:first-child td {
-  border-top: none !important;
-}
-
-#sheet tr:last-child td {
-  border-bottom: none !important;
-}
-/* Hilangkan garis vertikal mulai baris 45 ke bawah */
-#sheet tr.below-table td {
-  border-right: none !important;
-}
-  /* Jam tetap di bawah judul stasiun */
-#clockTetap {
-  display: inline-block;
-  font-size: 25px;
-  font-weight: bold;
-  color: white;
-  background: #12345a;
-  padding: 6px 14px;
-  border-radius: 6px;
-  margin-top: 8px;
-}
-  /* Kotak informasi di bawah jam geser */
+/* Kotak informasi di bawah jam geser */
 #infoPersilangan {
   position: fixed;
   z-index: 9998;
@@ -239,10 +207,12 @@ td{
   box-shadow: 0 2px 6px rgba(0,0,0,0.2);
   pointer-events: none;
 }
-  @media screen and (max-width:600px){
-  #infoPersilangan{
-    max-width:calc(100vw - 16px);
-    font-size:12px;
+
+/* Tampilan HP */
+@media screen and (max-width:600px) {
+  #infoPersilangan {
+    max-width: calc(100vw - 16px);
+    font-size: 12px;
   }
 }
 </style>
@@ -257,7 +227,7 @@ td{
   <div id="clock">00:00:00</div>
   <div id="infoPersilangan"></div>
 </div>
-</header>
+
 </header>
 
 <div class="toolbar">
