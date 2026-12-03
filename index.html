@@ -204,6 +204,17 @@ td{
 #sheet tr.below-table td {
   border-right: none !important;
 }
+  /* Jam tetap di bawah judul stasiun */
+#clockTetap {
+  display: inline-block;
+  font-size: 25px;
+  font-weight: bold;
+  color: white;
+  background: #12345a;
+  padding: 6px 14px;
+  border-radius: 6px;
+  margin-top: 8px;
+}
 </style>
 </head>
 
@@ -211,7 +222,8 @@ td{
 <header>
   <h1>MONITORING PERJALANAN KA</h1>
   <h2>STASIUN BAYEMAN</h2>
- <div class="clock-announcer">
+<div class="clock-announcer">
+  <div id="clockTetap">00:00:00</div>
   <div id="clock">00:00:00</div>
 </div>
 </header>
@@ -245,8 +257,10 @@ td{
 
 <script>
 function clock(){
-  document.getElementById("clock").textContent =
-    new Date().toLocaleTimeString("id-ID",{hour12:false});
+  const waktu = new Date().toLocaleTimeString("id-ID",{hour12:false});
+
+  document.getElementById("clock").textContent = waktu;
+  document.getElementById("clockTetap").textContent = waktu;
 }
 setInterval(clock,1000);
 clock();
