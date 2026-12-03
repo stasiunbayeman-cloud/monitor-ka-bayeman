@@ -20,7 +20,8 @@ button{padding:9px 15px;background:#174a7e;color:white;border:0;border-radius:5p
 .sheet-wrap{
   overflow:auto;
   background:white;
-  height:calc(100vh - 150px);
+  height:auto;
+  max-height:none;
   border:none;
   margin:0;
   padding:0;
@@ -51,10 +52,11 @@ td{
 
 @media(max-width:600px){
   header h1{font-size:18px}
-  .sheet-wrap{
-    height:calc(100vh - 175px);
-    border:none;
-  }
+.sheet-wrap{
+  height:auto;
+  max-height:none;
+  border:none;
+}
 }
 @keyframes kedipBayeman {
   50% {
