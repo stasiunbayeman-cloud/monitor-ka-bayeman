@@ -196,9 +196,7 @@ td{
   border-bottom: none !important;
 }
   /* Hilangkan garis pada sel Excel yang kosong */
-#sheet td:empty {
-  border-right: none !important;
-}
+
 </style>
 </head>
 
@@ -366,17 +364,25 @@ function renderSheet(ws){
 // Ambil hanya baris dan kolom yang benar-benar berisi data
 let maxRow=0;
 let maxCol=0;
+  let headerRow=0;
 
 ws.eachRow({includeEmpty:false},(row,rowNumber)=>{
   row.eachCell({includeEmpty:false},(cell,colNumber)=>{
     const v=cell.value;
 
-    if(v!==null && v!==undefined && String(
-      typeof v==="object" ? JSON.stringify(v) : v
-    ).trim()!==""){
-      maxRow=Math.max(maxRow,rowNumber);
-      maxCol=Math.max(maxCol,colNumber);
-    }
+   if(v!==null && v!==undefined && String(
+  typeof v==="object" ? JSON.stringify(v) : v
+).trim()!==""){
+  maxRow=Math.max(maxRow,rowNumber);
+  maxCol=Math.max(maxCol,colNumber);
+}
+
+if(
+  String(cellText(cell)).trim().toUpperCase()==="NO" &&
+  headerRow===0
+){
+  headerRow=rowNumber;
+}
   });
 });
   const colgroup=document.createElement("colgroup");
@@ -471,6 +477,10 @@ ws.eachRow({includeEmpty:false},(row,rowNumber)=>{
           }
         }
       }
+      // Hilangkan garis vertikal hanya di atas kepala tabel
+if(headerRow>0 && r<headerRow){
+  td.style.borderRight="none";
+}
     // Hilangkan garis tepi paling atas dan paling bawah
 if(r===1){
   td.style.borderTop="none";
