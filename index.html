@@ -222,6 +222,23 @@ td{
   border-radius: 6px;
   margin-top: 8px;
 }
+  /* Kotak informasi di bawah jam geser */
+#infoPersilangan {
+  position: fixed;
+  z-index: 9998;
+  display: none;
+  width: max-content;
+  max-width: 220px;
+  background: #12345a;
+  color: white;
+  border-radius: 6px;
+  padding: 5px 9px;
+  font-size: 12px;
+  font-weight: bold;
+  line-height: 1.5;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+  pointer-events: none;
+}
 </style>
 </head>
 
@@ -232,6 +249,7 @@ td{
 <div class="clock-announcer">
   <div id="clockTetap">00:00:00</div>
   <div id="clock">00:00:00</div>
+  <div id="infoPersilangan"></div>
 </div>
 </header>
 </header>
@@ -614,10 +632,128 @@ function waktuKeMenit(cell){
 
   return null;
 }
+// MEMBACA INFORMASI PERSILANGAN / MENYUSUL / DISUSUL
+function tampilkanInformasiKA(){
 
+  if(!activeSheet)return;
+
+  const sekarang=new Date();
+  const menitSekarang=
+    sekarang.getHours()*60+sekarang.getMinutes();
+
+  const daftar=[];
+
+  for(let r=8;r<=activeSheet.rowCount;r++){
+
+    // Gabungkan isi kolom U, V, W
+    const raw=[21,22,23]
+      .map(c=>cellText(activeSheet.getRow(r).getCell(c)))
+      .filter(x=>x.trim()!=="")
+      .join(" ")
+      .replace(/\s+/g," ")
+      .trim();
+
+    if(!raw)continue;
+
+    // Baca waktu kedatangan KA di kolom L atau M
+    const dekat=[12,13].some(c=>{
+
+      const menit=waktuKeMenit(
+        activeSheet.getRow(r).getCell(c)
+      );
+
+      if(menit===null)return false;
+
+      const selisih=
+        ((menit-menitSekarang+720)%1440)-720;
+
+      return selisih>=-17 && selisih<=17;
+    });
+
+    if(!dekat)continue;
+
+    const cocok=raw.match(
+      /^\s*(X|\/\/|=)\s*(.+?)\s+(GI|PB|BYM)\s*$/i
+    );
+
+    if(!cocok)continue;
+
+    const kode=cocok[1];
+    const nomor=cocok[2].trim();
+    const lokasi=cocok[3].toUpperCase();
+
+    let keterangan="";
+
+    if(kode.toUpperCase()==="X"){
+      keterangan="Bersilang";
+    }else if(kode==="//"){
+      keterangan="Menyusul";
+    }else if(kode==="="){
+      keterangan="Disusul";
+    }
+
+ const namaLokasi={
+  GI:"GI",
+  PB:"PB",
+  BYM:"BYM"
+};
+
+    daftar.push(
+      nomor+" "+keterangan+" di "+namaLokasi[lokasi]
+    );
+  }
+
+  const kotak=document.getElementById("infoPersilangan");
+
+  if(daftar.length===0){
+    kotak.style.display="none";
+    return;
+  }
+
+  kotak.innerHTML="";
+
+  const judul=document.createElement("div");
+  judul.textContent="INFO KA";
+  judul.style.borderBottom="1px solid #d5b45e";
+  judul.style.marginBottom="4px";
+
+  kotak.appendChild(judul);
+
+  daftar.forEach(teks=>{
+    const baris=document.createElement("div");
+    baris.textContent=teks;
+    kotak.appendChild(baris);
+  });
+
+  kotak.style.display="block";
+
+  posisikanInfoPersilangan();
+}
+
+
+// Posisi kotak selalu mengikuti jam geser
+function posisikanInfoPersilangan(){
+
+  const jam=document.getElementById("clock");
+  const kotak=document.getElementById("infoPersilangan");
+
+  if(!jam||!kotak)return;
+
+  const posisi=jam.getBoundingClientRect();
+
+  const kiri=Math.max(
+    8,
+    Math.min(posisi.left,window.innerWidth-308)
+  );
+
+  kotak.style.left=kiri+"px";
+  kotak.style.right="auto";
+  kotak.style.top=(posisi.bottom+6)+"px";
+}
 function updateAlerts(ws){
   if(ws)activeSheet=ws;
   if(!activeSheet)return;
+  tampilkanInformasiKA();
 
   const sekarang=new Date();
   const menitSekarang=
@@ -688,6 +824,7 @@ jamGeser.style.transform = "none";
 
     jamGeser.style.left = (e.clientX - selisihX) + "px";
     jamGeser.style.top = (e.clientY - selisihY) + "px";
+    posisikanInfoPersilangan();
   });
 
   function berhentiGeser() {
