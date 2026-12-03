@@ -123,28 +123,10 @@ td{
 <header>
   <h1>MONITORING PERJALANAN KA</h1>
   <h2>STASIUN BAYEMAN</h2>
-  <div class="clock-announcer">
+ <div class="clock-announcer">
   <div id="clock">00:00:00</div>
-
-  <div class="announcer-buttons">
-
-  <button class="announce-btn brk" onclick="putarAudio('supas-brk.mp3', this)">
-    SUPAS BRK <span class="audio-icon">▶</span>
-  </button>
-
-  <button class="announce-btn sangkuriang" onclick="putarAudio('sangkuriang-ls.mp3', this)">
-    SANKURIANG LS <span class="audio-icon">▶</span>
-  </button>
-
-  <button class="announce-btn dat" onclick="putarAudio('supas-dat.mp3', this)">
-    SUPAS DAT <span class="audio-icon">▶</span>
-  </button>
-
-  <button class="announce-btn bel" onclick="putarAudio('bel-stasiun.mp3', this)">
-    BEL STASIUN <span class="audio-icon">▶</span>
-  </button>
-
 </div>
+</header>
 </header>
 
 <div class="toolbar">
@@ -152,8 +134,19 @@ td{
   <button onclick="ubahZoom(-0.05)">− Zoom</button>
   <button onclick="ubahZoom(0.05)">+ Zoom</button>
   <button onclick="pasLayar()">Pas Layar</button>
+
   <span id="zoomInfo">Zoom 70%</span>
   <span id="status">Mengambil jadwal.xlsx...</span>
+
+  <div class="announcer-buttons">
+    <button class="announce-btn brk" onclick="putarAudio('supas-brk.mp3', this)">SUPAS BRK <span class="audio-icon">▶</span></button>
+
+    <button class="announce-btn sangkuriang" onclick="putarAudio('sangkuriang-ls.mp3', this)">SANKURIANG LS <span class="audio-icon">▶</span></button>
+
+    <button class="announce-btn dat" onclick="putarAudio('supas-dat.mp3', this)">SUPAS DAT <span class="audio-icon">▶</span></button>
+
+    <button class="announce-btn bel" onclick="putarAudio('bel-stasiun.mp3', this)">BEL STASIUN <span class="audio-icon">▶</span></button>
+  </div>
 </div>
 
 
