@@ -645,22 +645,16 @@ function tampilkanInformasiKA(){
 
   for(let r=8;r<=activeSheet.rowCount;r++){
 
-    // Gabungkan isi kolom U, V, W
-    const raw=[21,22,23]
-      .map(c=>cellText(activeSheet.getRow(r).getCell(c)))
-      .filter(x=>x.trim()!=="")
-      .join(" ")
-      .replace(/\s+/g," ")
-      .trim();
+    const baris=activeSheet.getRow(r);
 
-    if(!raw)continue;
+    // Nomor KA dari kolom B
+    const nomorKA=cellText(baris.getCell(2)).trim();
+    if(!nomorKA)continue;
 
-    // Baca waktu kedatangan KA di kolom L atau M
+    // Waktu kedatangan dari kolom L atau M
     const dekat=[12,13].some(c=>{
 
-      const menit=waktuKeMenit(
-        activeSheet.getRow(r).getCell(c)
-      );
+      const menit=waktuKeMenit(baris.getCell(c));
 
       if(menit===null)return false;
 
@@ -672,35 +666,35 @@ function tampilkanInformasiKA(){
 
     if(!dekat)continue;
 
-    const cocok=raw.match(
-      /^\s*(X|\/\/|=)\s*(.+?)\s+(GI|PB|BYM)\s*$/i
-    );
+    // Baca informasi dari kolom U, V, W
+    const raw=[21,22,23]
+      .map(c=>cellText(baris.getCell(c)))
+      .filter(x=>x.trim()!=="")
+      .join(" ")
+      .replace(/\s+/g," ")
+      .trim();
 
-    if(!cocok)continue;
+    if(!raw)continue;
 
-    const kode=cocok[1];
-    const nomor=cocok[2].trim();
-    const lokasi=cocok[3].toUpperCase();
+    // Pisahkan jika ada beberapa informasi yang dipisahkan koma
+    const bagian=raw.split(",");
 
-    let keterangan="";
+    bagian.forEach(info=>{
 
-    if(kode.toUpperCase()==="X"){
-      keterangan="Bersilang";
-    }else if(kode==="//"){
-      keterangan="Menyusul";
-    }else if(kode==="="){
-      keterangan="Disusul";
-    }
+      const cocok=info.trim().match(
+        /^(X|\/\/|=)\s*(.+?)\s+(GI|PB|BYM)$/i
+      );
 
- const namaLokasi={
-  GI:"GI",
-  PB:"PB",
-  BYM:"BYM"
-};
+      if(!cocok)return;
 
-    daftar.push(
-      nomor+" "+keterangan+" di "+namaLokasi[lokasi]
-    );
+      const kode=cocok[1];
+      const nomor=cocok[2].trim();
+      const lokasi=cocok[3].toUpperCase();
+
+      daftar.push(
+        "KA "+nomorKA+" "+kode+" "+nomor+" "+lokasi
+      );
+    });
   }
 
   const kotak=document.getElementById("infoPersilangan");
@@ -729,8 +723,6 @@ function tampilkanInformasiKA(){
 
   posisikanInfoPersilangan();
 }
-
-
 // Posisi kotak selalu mengikuti jam geser
 function posisikanInfoPersilangan(){
 
