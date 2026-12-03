@@ -178,9 +178,14 @@ td{
     padding: 5px 10px;
   }
 }
-/* Garis vertikal kanan saja */
+/* Garis vertikal pada tabel */
 #sheet td {
   border-right: 1px solid #999 !important;
+}
+
+/* Hilangkan garis vertikal di atas kepala tabel */
+#sheet tr.above-header td {
+  border-right: none !important;
 }
 /* Hilangkan garis paling atas dan paling bawah tabel */
 #sheet {
@@ -425,6 +430,9 @@ if(
   for(let r=1;r<=maxRow;r++){
     const row=ws.getRow(r);
     const tr=document.createElement("tr");
+    if(headerRow>0 && r<headerRow){
+  tr.classList.add("above-header");
+}
 
     if(row.height)tr.style.height=(row.height*1.333)+"px";
 
@@ -477,10 +485,7 @@ if(
           }
         }
       }
-      // Hilangkan garis vertikal hanya di atas kepala tabel
-if(headerRow>0 && r<headerRow){
-  td.style.borderRight="none";
-}
+
     // Hilangkan garis tepi paling atas dan paling bawah
 if(r===1){
   td.style.borderTop="none";
