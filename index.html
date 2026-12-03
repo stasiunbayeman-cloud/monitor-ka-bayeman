@@ -662,12 +662,13 @@ function tampilkanInformasiKA(barisAktif){
     }
 
     // Informasi dari kolom U, V, W
-    const raw=[21,22,23]
-      .map(c=>cellText(baris.getCell(c)))
-      .filter(x=>x.trim()!=="")
-      .join(" ")
-      .replace(/\s+/g," ")
-      .trim();
+const raw=[...new Set(
+  [21,22,23]
+    .map(c=>cellText(baris.getCell(c)).trim())
+    .filter(x=>x!=="")
+)].join(" ")
+ .replace(/\s+/g," ")
+ .trim();
 
     if(!raw)return;
 
@@ -772,7 +773,6 @@ function updateAlerts(ws){
       }
     }
   }
-
   // Info hanya berasal dari baris yang sedang berkedip
   tampilkanInformasiKA([...barisAktif]);
 }
