@@ -671,9 +671,10 @@ if (jamGeser) {
     const posisi = jamGeser.getBoundingClientRect();
 
     // Ubah posisi awal dari tengah menjadi koordinat layar
-    jamGeser.style.left = posisi.left + "px";
-    jamGeser.style.top = posisi.top + "px";
-    jamGeser.style.transform = "none";
+  jamGeser.style.left = posisi.left + "px";
+jamGeser.style.top = posisi.top + "px";
+jamGeser.style.right = "auto";
+jamGeser.style.transform = "none";
 
     selisihX = e.clientX - posisi.left;
     selisihY = e.clientY - posisi.top;
