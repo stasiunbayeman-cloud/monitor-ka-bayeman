@@ -633,40 +633,35 @@ function waktuKeMenit(cell){
   return null;
 }
 // MEMBACA INFORMASI PERSILANGAN / MENYUSUL / DISUSUL
-function tampilkanInformasiKA(){
+function tampilkanInformasiKA(barisAktif){
 
-  if(!activeSheet)return;
+  const kotak=document.getElementById("infoPersilangan");
+  if(!kotak)return;
 
-  const sekarang=new Date();
-  const menitSekarang=
-    sekarang.getHours()*60+sekarang.getMinutes();
+  kotak.innerHTML="";
+
+  if(!barisAktif || barisAktif.length===0){
+    kotak.style.display="none";
+    return;
+  }
 
   const daftar=[];
 
-  for(let r=8;r<=activeSheet.rowCount;r++){
+  barisAktif.forEach(r=>{
 
     const baris=activeSheet.getRow(r);
 
     // Nomor KA dari kolom B
-    const nomorKA=cellText(baris.getCell(2)).trim();
-    if(!nomorKA)continue;
+    let nomorKA=cellText(baris.getCell(2)).trim();
 
-    // Waktu kedatangan dari kolom L atau M
-    const dekat=[12,13].some(c=>{
+    if(!nomorKA)return;
 
-      const menit=waktuKeMenit(baris.getCell(c));
+    // Tambahkan KA jika kolom B hanya berisi angka
+    if(!/^KA\b/i.test(nomorKA)){
+      nomorKA="KA "+nomorKA;
+    }
 
-      if(menit===null)return false;
-
-      const selisih=
-        ((menit-menitSekarang+720)%1440)-720;
-
-      return selisih>=-17 && selisih<=17;
-    });
-
-    if(!dekat)continue;
-
-    // Baca informasi dari kolom U, V, W
+    // Informasi dari kolom U, V, W
     const raw=[21,22,23]
       .map(c=>cellText(baris.getCell(c)))
       .filter(x=>x.trim()!=="")
@@ -674,37 +669,23 @@ function tampilkanInformasiKA(){
       .replace(/\s+/g," ")
       .trim();
 
-    if(!raw)continue;
+    if(!raw)return;
 
-    // Pisahkan jika ada beberapa informasi yang dipisahkan koma
-    const bagian=raw.split(",");
+    // Pisahkan beberapa informasi yang dipisahkan koma
+    raw.split(",").forEach(info=>{
 
-    bagian.forEach(info=>{
+      const teks=info.trim();
 
-      const cocok=info.trim().match(
-        /^(X|\/\/|=)\s*(.+?)\s+(GI|PB|BYM)$/i
-      );
+      if(!teks)return;
 
-      if(!cocok)return;
-
-      const kode=cocok[1];
-      const nomor=cocok[2].trim();
-      const lokasi=cocok[3].toUpperCase();
-
-      daftar.push(
-        "KA "+nomorKA+" "+kode+" "+nomor+" "+lokasi
-      );
+      daftar.push(nomorKA+" "+teks);
     });
-  }
-
-  const kotak=document.getElementById("infoPersilangan");
+  });
 
   if(daftar.length===0){
     kotak.style.display="none";
     return;
   }
-
-  kotak.innerHTML="";
 
   const judul=document.createElement("div");
   judul.textContent="INFO KA";
@@ -743,46 +724,58 @@ function posisikanInfoPersilangan(){
   kotak.style.top=(posisi.bottom+6)+"px";
 }
 function updateAlerts(ws){
+
   if(ws)activeSheet=ws;
   if(!activeSheet)return;
-  tampilkanInformasiKA();
 
   const sekarang=new Date();
   const menitSekarang=
     sekarang.getHours()*60+sekarang.getMinutes();
 
-  /* Hapus kedipan baris sebelumnya */
+  // Hapus kedipan baris sebelumnya
   document.querySelectorAll(".baris-kedip").forEach(el=>{
     el.classList.remove("baris-kedip");
   });
 
-  /* Kolom L = DAT Bayeman, M = BRK Bayeman */
+  // Simpan nomor baris yang benar-benar berkedip
+  const barisAktif=new Set();
+
+  // Kolom L = DAT Bayeman, M = BRK Bayeman
   for(let r=8;r<=activeSheet.rowCount;r++){
+
     for(let c of [12,13]){
+
       const cell=activeSheet.getRow(r).getCell(c);
       const menitJadwal=waktuKeMenit(cell);
 
       if(menitJadwal===null)continue;
 
-      /* Tetap benar saat melewati tengah malam */
-      let selisih=
+      // Tetap benar saat melewati tengah malam
+      const selisih=
         ((menitJadwal-menitSekarang+720)%1440)-720;
 
-      if(selisih>=-17&&selisih<=17){
+      if(selisih>=-17 && selisih<=17){
+
         const td=document.querySelector(
           '[data-row="'+r+'"][data-col="'+c+'"]'
         );
 
-        /* Tambahkan kelas ke seluruh baris mendatar */
+        // Kedipkan seluruh baris
         if(td){
           const tr=td.closest("tr");
-          if(tr)tr.classList.add("baris-kedip");
+
+          if(tr){
+            tr.classList.add("baris-kedip");
+            barisAktif.add(r);
+          }
         }
       }
     }
   }
-}
 
+  // Info hanya berasal dari baris yang sedang berkedip
+  tampilkanInformasiKA([...barisAktif]);
+}
 setInterval(()=>updateAlerts(),1000);
 loadWorkbook();
   // JAM BISA DIGESER DENGAN MOUSE
