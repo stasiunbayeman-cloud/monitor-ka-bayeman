@@ -48,6 +48,15 @@ header h1{font-size:23px;margin:5px}
 .announce-btn:hover{
   filter:brightness(1.15);
 }
+  /* IKON STATUS AUDIO */
+.audio-icon{
+  display:inline-block;
+  margin-left:6px;
+  color:rgba(255,255,255,0.85);
+  font-size:13px;
+  font-weight:bold;
+  vertical-align:middle;
+}
 .toolbar{background:white;padding:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 button{padding:9px 15px;background:#174a7e;color:white;border:0;border-radius:5px;cursor:pointer}
 #status{font-size:13px;color:#444}
@@ -118,11 +127,23 @@ td{
   <div id="clock">00:00:00</div>
 
   <div class="announcer-buttons">
-    <button class="announce-btn dat" onclick="putarAudio('supas-dat.mp3')">SUPAS DAT</button>
-    <button class="announce-btn sangkuriang" onclick="putarAudio('sangkuriang-ls.mp3')">SANKURIANG LS</button>
-    <button class="announce-btn brk" onclick="putarAudio('supas-brk.mp3')">SUPAS BRK</button>
-    <button class="announce-btn bel" onclick="putarAudio('bel-stasiun.mp3')">BEL STASIUN</button>
-  </div>
+
+  <button class="announce-btn brk" onclick="putarAudio('supas-brk.mp3', this)">
+    SUPAS BRK <span class="audio-icon">▶</span>
+  </button>
+
+  <button class="announce-btn sangkuriang" onclick="putarAudio('sangkuriang-ls.mp3', this)">
+    SANKURIANG LS <span class="audio-icon">▶</span>
+  </button>
+
+  <button class="announce-btn dat" onclick="putarAudio('supas-dat.mp3', this)">
+    SUPAS DAT <span class="audio-icon">▶</span>
+  </button>
+
+  <button class="announce-btn bel" onclick="putarAudio('bel-stasiun.mp3', this)">
+    BEL STASIUN <span class="audio-icon">▶</span>
+  </button>
+
 </div>
 </header>
 
@@ -151,26 +172,63 @@ setInterval(clock,1000);
 clock();
 // PEMUTAR AUDIO PENGUMUMAN
 let audioAktif=null;
+let tombolAktif=null;
+let statusAudio="";
 
-function putarAudio(namaFile){
-  // Hentikan audio sebelumnya jika masih berjalan
+function putarAudio(namaFile,tombol){
+
+  const ikon=tombol.querySelector(".audio-icon");
+
+  // Jika tombol yang sama sedang PLAY, ubah menjadi PAUSE
+  if(audioAktif && tombolAktif===tombol){
+
+    if(!audioAktif.paused && !audioAktif.ended){
+      audioAktif.pause();
+      statusAudio="pause";
+      ikon.textContent="Ⅱ";
+      return;
+    }
+
+    // Jika PAUSE, klik berikutnya menjadi STOP
+    if(audioAktif.paused && audioAktif.currentTime>0){
+      audioAktif.pause();
+      audioAktif.currentTime=0;
+      statusAudio="stop";
+      ikon.textContent="■";
+      return;
+    }
+  }
+
+  // Hentikan audio sebelumnya
   if(audioAktif){
     audioAktif.pause();
     audioAktif.currentTime=0;
   }
 
-  const audioBaru=new Audio(namaFile);
-  audioAktif=audioBaru;
+  // Reset ikon tombol sebelumnya
+  if(tombolAktif){
+    tombolAktif.querySelector(".audio-icon").textContent="▶";
+  }
 
-  audioBaru.onended=()=>{
-    if(audioAktif===audioBaru){
-      audioAktif=null;
-    }
+  // Putar audio baru
+  audioAktif=new Audio(namaFile);
+  tombolAktif=tombol;
+  statusAudio="play";
+
+  ikon.textContent="▶";
+
+  audioAktif.onended=()=>{
+    ikon.textContent="■";
+    statusAudio="stop";
+    audioAktif.currentTime=0;
   };
 
-  audioBaru.play().catch(()=>{
+  audioAktif.play().then(()=>{
+    ikon.textContent="Ⅱ";
+  }).catch(()=>{
+    ikon.textContent="▶";
     document.getElementById("status").textContent=
-      "Audio gagal diputar. Periksa file: "+namaFile;
+      "Audio gagal diputar: "+namaFile;
   });
 }
 let workbook;
