@@ -178,17 +178,22 @@ td{
     padding: 5px 10px;
   }
 }
-/* Garis vertikal kanan saja, tanpa garis horizontal */
-#sheet {
-  border: none !important;
-  outline: none !important;
-}
-
+/* Garis vertikal kanan saja */
 #sheet td {
+  border-right: 1px solid #999 !important;
+}
+/* Hilangkan garis paling atas dan paling bawah tabel */
+#sheet {
   border-top: none !important;
   border-bottom: none !important;
-  border-left: none !important;
-  border-right: 1px solid #999 !important;
+}
+
+#sheet tr:first-child td {
+  border-top: none !important;
+}
+
+#sheet tr:last-child td {
+  border-bottom: none !important;
 }
 </style>
 </head>
