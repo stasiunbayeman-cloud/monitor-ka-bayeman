@@ -116,9 +116,14 @@ td{
   animation:kedipBayeman 0.8s infinite;
   font-weight:bold;
 }
-#zoomInfo,
-#status {
+#zoomInfo {
   display: none !important;
+}
+
+#status {
+  display: inline-block;
+  font-size: 13px;
+  color: #444;
 }
 #clock {
   position: fixed;
@@ -178,7 +183,6 @@ td{
     padding: 5px 10px;
   }
 }
-}
 /* Garis vertikal kanan saja */
 #sheet td {
   border-right: 1px solid #999 !important;
@@ -197,7 +201,7 @@ td{
 </header>
 
 <div class="toolbar">
-  <button onclick="loadWorkbook()">Muat Ulang Jadwal</button>
+  <button type="button" onclick="window.loadWorkbook()">Muat Ulang Jadwal</button>
   <button onclick="ubahZoom(-0.05)">− Zoom</button>
   <button onclick="ubahZoom(0.05)">+ Zoom</button>
   <button onclick="pasLayar()">Pas Layar</button>
