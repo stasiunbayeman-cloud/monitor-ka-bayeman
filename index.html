@@ -258,8 +258,9 @@ async function loadWorkbook(){
       throw new Error("Sheet DAFTAR WAKTU GAPEKA 2026 tidak ditemukan.");
     }
 
-    renderSheet(activeSheet);
-    updateAlerts(activeSheet);
+ renderSheet(activeSheet);
+updateAlerts(activeSheet);
+pasLayar();
 
     status.textContent="Jadwal aktif: "+activeSheet.name;
 
