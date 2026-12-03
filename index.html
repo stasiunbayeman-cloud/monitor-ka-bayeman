@@ -714,10 +714,23 @@ function posisikanInfoPersilangan(){
 
   const posisi=jam.getBoundingClientRect();
 
+  const lebarKotak=kotak.offsetWidth;
+  const batasKanan=window.innerWidth-8;
+
+  let kiri=posisi.left;
+
+  // Jangan sampai keluar layar HP
+  if(kiri+lebarKotak>batasKanan){
+    kiri=batasKanan-lebarKotak;
+  }
+
+  if(kiri<8)kiri=8;
+
   kotak.style.position="fixed";
-  kotak.style.left=posisi.left+"px";
+  kotak.style.left=kiri+"px";
   kotak.style.top=(posisi.bottom+6)+"px";
   kotak.style.right="auto";
+  kotak.style.zIndex="99999";
 }
 function updateAlerts(ws){
 
