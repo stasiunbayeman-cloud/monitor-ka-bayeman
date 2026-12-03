@@ -136,8 +136,51 @@ td{
 }
   /* Garis pemisah kolom agar warna kedip tidak tampak bocor */
 #sheet td {
-  border-right: 1px solid #000 !important;
-  border-bottom: 1px solid #000 !important;
+  border-top: none !important;
+  border-bottom: none !important;
+  border-right: 1px solid #999 !important;
+}
+  /* TAMPILAN HP */
+@media screen and (max-width: 600px) {
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 5px;
+    padding: 6px;
+  }
+
+  .toolbar button {
+    font-size: 12px;
+    padding: 6px 8px;
+  }
+
+  .announcer-buttons {
+    width: 100%;
+    justify-content: center;
+    gap: 5px;
+  }
+
+  .announce-btn {
+    font-size: 11px;
+    padding: 6px 8px;
+  }
+
+  .sheet-wrap {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  #sheet {
+    transform-origin: top left;
+  }
+
+  #clock {
+    font-size: 18px;
+    padding: 5px 10px;
+  }
 }
 </style>
 </head>
