@@ -182,6 +182,19 @@ td{
 #sheet td {
   border-right: 1px solid #999 !important;
 }
+  /* Hilangkan garis paling atas dan paling bawah tabel */
+#sheet {
+  border-top: none !important;
+  border-bottom: none !important;
+}
+
+#sheet tr:first-child td {
+  border-top: none !important;
+}
+
+#sheet tr:last-child td {
+  border-bottom: none !important;
+}
 </style>
 </head>
 
