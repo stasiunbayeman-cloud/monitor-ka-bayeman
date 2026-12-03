@@ -220,6 +220,13 @@ td{
     font-size: 12px;
   }
 }
+  /* Ukuran jam di bawah judul */
+#clockTetap {
+  font-size: 24px;
+  font-weight: bold;
+  text-align: center;
+  margin-top: 5px;
+}
 </style>
 </head>
 
@@ -263,7 +270,7 @@ td{
 
 <script>
 function clock(){
-  const waktu = new Date().toLocaleTimeString("id-ID",{hour12:false});
+  const waktu = new Date().toLocaleTimeString("en-GB",{hour12:false});
 
   document.getElementById("clock").textContent = waktu;
   document.getElementById("clockTetap").textContent = waktu;
