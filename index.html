@@ -467,14 +467,14 @@ ws.eachRow({includeEmpty:false},(row,rowNumber)=>{
           }
         }
       }
-      // Putihkan hanya garis tepi paling atas dan paling bawah
-      if(r===1){
-        td.style.borderTop="1px solid white";
-      }
+    // Hilangkan garis tepi paling atas dan paling bawah
+if(r===1){
+  td.style.borderTop="none";
+}
 
-      if(r===maxRow){
-        td.style.borderBottom="1px solid white";
-      }
+if(r===maxRow){
+  td.style.borderBottom="none";
+}
       if(s.numFmt && /h:mm/i.test(s.numFmt)){
         td.style.textAlign="center";
       }
