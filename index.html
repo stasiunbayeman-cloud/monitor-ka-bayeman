@@ -39,7 +39,15 @@ button{padding:9px 15px;background:#174a7e;color:white;border:0;border-radius:5p
   margin:0;
 }
 table{border-collapse:collapse;table-layout:fixed;background:white}
-td{border:1px solid #999;padding:4px 6px;white-space:pre-wrap;overflow-wrap:anywhere;vertical-align:middle;font-size:12px}
+td{
+  border:none;
+  padding:4px 6px;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  vertical-align:middle;
+  font-size:12px;
+  background-color:white;
+}
 
 @media(max-width:600px){
   header h1{font-size:18px}
@@ -310,7 +318,7 @@ function pasLayar(){
 
   const lebar=sheet.getBoundingClientRect().width;
   ukuranZoom=Math.min(1,wrap.clientWidth/lebar);
-  ukuranZoom=Math.max(0.30,ukuranZoom);
+  ukuranZoom=Math.max(0.10,ukuranZoom);
 
   aturZoom();
 }
