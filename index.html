@@ -116,6 +116,10 @@ td{
   animation:kedipBayeman 0.8s infinite;
   font-weight:bold;
 }
+  #zoomInfo,
+#status {
+  display: none !important;
+}
 </style>
 </head>
 
@@ -135,8 +139,6 @@ td{
   <button onclick="ubahZoom(0.05)">+ Zoom</button>
   <button onclick="pasLayar()">Pas Layar</button>
 
-  <span id="zoomInfo">Zoom 70%</span>
-  <span id="status">Mengambil jadwal.xlsx...</span>
 
   <div class="announcer-buttons">
     <button class="announce-btn brk" onclick="putarAudio('supas-brk.mp3', this)">SUPAS BRK <span class="audio-icon">▶</span></button>
