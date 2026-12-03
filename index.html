@@ -218,7 +218,7 @@ td{
   <div class="announcer-buttons">
     <button class="announce-btn brk" onclick="putarAudio('supas-brk.mp3', this)">SUPAS BRK <span class="audio-icon">▶</span></button>
 
-    <button class="announce-btn sangkuriang" onclick="putarAudio('sangkuriang-ls.mp3', this)">SANKURIANG LS <span class="audio-icon">▶</span></button>
+    <button class="announce-btn sangkuriang" onclick="putarAudio('sangkuriang-ls.mp3', this)">SANGKURIANG LS <span class="audio-icon">▶</span></button>
 
     <button class="announce-btn dat" onclick="putarAudio('supas-dat.mp3', this)">SUPAS DAT <span class="audio-icon">▶</span></button>
 
@@ -466,7 +466,14 @@ ws.eachRow({includeEmpty:false},(row,rowNumber)=>{
           }
         }
       }
+      // Putihkan hanya garis tepi paling atas dan paling bawah
+      if(r===1){
+        td.style.borderTop="1px solid white";
+      }
 
+      if(r===maxRow){
+        td.style.borderBottom="1px solid white";
+      }
       if(s.numFmt && /h:mm/i.test(s.numFmt)){
         td.style.textAlign="center";
       }
