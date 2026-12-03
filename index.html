@@ -135,7 +135,7 @@ td{
   touch-action: none;
 }
 
-  /* TAMPILAN HP */
+/* TAMPILAN HP: TABEL TETAP LEBAR */
 @media screen and (max-width: 600px) {
   .toolbar {
     display: flex;
@@ -169,13 +169,15 @@ td{
   }
 
   #sheet {
-    transform-origin: top left;
+    width: max-content !important;
+    zoom: 1 !important;
   }
 
   #clock {
     font-size: 18px;
     padding: 5px 10px;
   }
+}
 }
 /* Garis vertikal kanan saja */
 #sheet td {
