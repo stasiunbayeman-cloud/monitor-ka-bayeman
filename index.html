@@ -705,7 +705,6 @@ const raw=[...new Set(
 
   posisikanInfoPersilangan();
 }
-// Posisi kotak selalu mengikuti jam geser
 function posisikanInfoPersilangan(){
 
   const jam=document.getElementById("clock");
@@ -715,14 +714,10 @@ function posisikanInfoPersilangan(){
 
   const posisi=jam.getBoundingClientRect();
 
-  const kiri=Math.max(
-    8,
-    Math.min(posisi.left,window.innerWidth-308)
-  );
-
-  kotak.style.left=kiri+"px";
-  kotak.style.right="auto";
+  kotak.style.position="fixed";
+  kotak.style.left=posisi.left+"px";
   kotak.style.top=(posisi.bottom+6)+"px";
+  kotak.style.right="auto";
 }
 function updateAlerts(ws){
 
