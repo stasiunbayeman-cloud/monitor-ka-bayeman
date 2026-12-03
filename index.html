@@ -161,8 +161,22 @@ function renderSheet(ws){
   table.innerHTML="";
   table.style.width="max-content";
 
-  const maxRow=ws.rowCount;
-  const maxCol=ws.columnCount;
+// Ambil hanya baris dan kolom yang benar-benar berisi data
+let maxRow=0;
+let maxCol=0;
+
+ws.eachRow({includeEmpty:false},(row,rowNumber)=>{
+  row.eachCell({includeEmpty:false},(cell,colNumber)=>{
+    const v=cell.value;
+
+    if(v!==null && v!==undefined && String(
+      typeof v==="object" ? JSON.stringify(v) : v
+    ).trim()!==""){
+      maxRow=Math.max(maxRow,rowNumber);
+      maxCol=Math.max(maxCol,colNumber);
+    }
+  });
+});
   const colgroup=document.createElement("colgroup");
 
   for(let c=1;c<=maxCol;c++){
