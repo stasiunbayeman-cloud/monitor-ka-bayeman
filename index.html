@@ -299,10 +299,9 @@ function aturZoom(){
 }
 
 function ubahZoom(nilai){
-  ukuranZoom=Math.max(0.30,Math.min(1.50,ukuranZoom+nilai));
+  ukuranZoom=Math.max(0.10,Math.min(2.00,ukuranZoom+nilai));
   aturZoom();
 }
-
 function pasLayar(){
   const sheet=document.getElementById("sheet");
   const wrap=document.getElementById("sheetWrap");
