@@ -286,27 +286,29 @@ function putarAudio(namaFile,tombol){
 
   const ikon=tombol.querySelector(".audio-icon");
 
-  // Jika tombol yang sama sedang PLAY, ubah menjadi PAUSE
+  // Klik tombol yang sama: PLAY ↔ PAUSE
   if(audioAktif && tombolAktif===tombol){
 
     if(!audioAktif.paused && !audioAktif.ended){
       audioAktif.pause();
       statusAudio="pause";
-      ikon.textContent="Ⅱ";
+      ikon.textContent="▶";
       return;
     }
 
-    // Jika PAUSE, klik berikutnya menjadi STOP
-    if(audioAktif.paused && audioAktif.currentTime>0){
-      audioAktif.pause();
-      audioAktif.currentTime=0;
-      statusAudio="stop";
-      ikon.textContent="■";
+    // Jika sedang PAUSE, lanjutkan dari posisi terakhir
+    if(audioAktif.paused && !audioAktif.ended){
+      audioAktif.play().then(()=>{
+        statusAudio="play";
+        ikon.textContent="Ⅱ";
+      }).catch(()=>{
+        ikon.textContent="▶";
+      });
       return;
     }
   }
 
-  // Hentikan audio sebelumnya
+  // Jika memilih tombol audio lain, hentikan audio sebelumnya
   if(audioAktif){
     audioAktif.pause();
     audioAktif.currentTime=0;
@@ -314,26 +316,25 @@ function putarAudio(namaFile,tombol){
 
   // Reset ikon tombol sebelumnya
   if(tombolAktif){
-    tombolAktif.querySelector(".audio-icon").textContent="▶";
+    const ikonLama=tombolAktif.querySelector(".audio-icon");
+    if(ikonLama) ikonLama.textContent="▶";
   }
 
   // Putar audio baru
   audioAktif=new Audio(namaFile);
   tombolAktif=tombol;
   statusAudio="play";
-
-  ikon.textContent="▶";
+  ikon.textContent="Ⅱ";
 
   audioAktif.onended=()=>{
-    ikon.textContent="■";
-    statusAudio="stop";
+    ikon.textContent="▶";
+    statusAudio="";
     audioAktif.currentTime=0;
   };
 
-  audioAktif.play().then(()=>{
-    ikon.textContent="Ⅱ";
-  }).catch(()=>{
+  audioAktif.play().catch(()=>{
     ikon.textContent="▶";
+    statusAudio="";
     document.getElementById("status").textContent=
       "Audio gagal diputar: "+namaFile;
   });
