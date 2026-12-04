@@ -752,7 +752,7 @@ function updateAlerts(ws){
       const selisih=
         ((menitJadwal-menitSekarang+720)%1440)-720;
 
-      if(selisih>=-20 && selisih<=20){
+      if(selisih>=-25 && selisih<=25){
 
         const td=document.querySelector(
           '[data-row="'+r+'"][data-col="'+c+'"]'
