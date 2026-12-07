@@ -269,6 +269,13 @@ td{
   margin: 0;
 }
 /* BATAS AKHIR CSS */
+  #tanggalHari {
+  font-size: 18px;
+  font-weight: bold;
+  text-align: center;
+  margin-top: 5px;
+  color: white;
+}
 </style>
 </head>
 
@@ -285,8 +292,9 @@ td{
     >
 
     <div class="header-judul">
-      <h1>MONITORING PERJALANAN KA</h1>
-      <h2>STASIUN BAYEMAN</h2>
+<h1>MONITORING PERJALANAN KA</h1>
+<h2>STASIUN BAYEMAN</h2>
+<div id="tanggalHari"></div>
     </div>
 
   </div>
@@ -873,6 +881,22 @@ jamGeser.style.transform = "none";
   jamGeser.addEventListener("pointerup", berhentiGeser);
   jamGeser.addEventListener("pointercancel", berhentiGeser);
 }
+  function tampilkanTanggal() {
+  const sekarang = new Date();
+
+  const tanggal = sekarang.toLocaleDateString("id-ID", {
+    weekday: "long",
+    day: "2-digit",
+    month: "long",
+    year: "numeric"
+  });
+
+  document.getElementById("tanggalHari").textContent =
+    tanggal.toUpperCase();
+}
+
+tampilkanTanggal();
+setInterval(tampilkanTanggal, 60000);
 </script>
 </body>
 </html>
