@@ -227,18 +227,60 @@ td{
   text-align: center;
   margin-top: 5px;
 }
+  /* LOGO KAI DI POJOK KIRI ATAS */
+.header-monitor {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 15px;
+  padding: 10px 15px;
+}
+
+.logo-kai {
+  width: 85px;
+  height: auto;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+/* Tampilan HP */
+@media screen and (max-width: 600px) {
+  .header-monitor {
+    gap: 8px;
+    padding: 8px;
+  }
+
+  .logo-kai {
+    width: 55px;
+  }
+}
 </style>
 </head>
 
 <body>
+
 <header>
-  <h1>MONITORING PERJALANAN KA</h1>
-  <h2>STASIUN BAYEMAN</h2>
-<div class="clock-announcer">
-  <div id="clockTetap">00:00:00</div>
-  <div id="clock">00:00:00</div>
-  <div id="infoPersilangan"></div>
-</div>
+
+  <div class="header-monitor">
+
+    <img
+      src="logo-kai.png"
+      class="logo-kai"
+      alt="Logo KAI"
+    >
+
+    <div class="header-judul">
+      <h1>MONITORING PERJALANAN KA</h1>
+      <h2>STASIUN BAYEMAN</h2>
+    </div>
+
+  </div>
+
+  <div class="clock-announcer">
+    <div id="clockTetap">00:00:00</div>
+    <div id="clock">00:00:00</div>
+    <div id="infoPersilangan"></div>
+  </div>
 
 </header>
 
