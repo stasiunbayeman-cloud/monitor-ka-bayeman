@@ -213,22 +213,18 @@ td{
   pointer-events: none;
 }
 
-/* Tampilan HP */
-@media screen and (max-width:600px) {
-  #infoPersilangan {
-    max-width: calc(100vw - 16px);
-    font-size: 12px;
-  }
+/* LOGO KAI */
+.logo-kai {
+  width: 100px !important;
+  max-width: 100px;
+  height: 65px;
+  object-fit: contain;
+  flex-shrink: 0;
 }
-  /* Ukuran jam di bawah judul */
-#clockTetap {
-  font-size: 24px;
-  font-weight: bold;
-  text-align: center;
-  margin-top: 5px;
-}
-  /* LOGO KAI DI POJOK KIRI ATAS */
+
+/* JUDUL TENGAH LAYAR */
 .header-monitor {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: flex-start;
@@ -253,6 +249,7 @@ td{
   margin: 0;
 }
 
+/* TANGGAL */
 #tanggalHari {
   font-size: 18px;
   font-weight: bold;
@@ -260,38 +257,26 @@ td{
   margin-top: 5px;
   color: white;
 }
-/* Tampilan HP */
+
+/* TAMPILAN HP */
 @media screen and (max-width: 600px) {
-  .header-monitor {
-    gap: 8px;
-    padding: 8px;
-  }
-
   .logo-kai {
-    width: 75px;
+    width: 65px !important;
+    max-width: 65px;
+    height: 50px;
   }
-}
-  /* TAMBAHKAN CSS INI DI SINI */
-.header-judul {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  flex: 1;
-}
 
-.header-judul h1,
-.header-judul h2 {
-  margin: 0;
-}
-/* BATAS AKHIR CSS */
+  .header-judul h1 {
+    font-size: 18px;
+  }
+
+  .header-judul h2 {
+    font-size: 16px;
+  }
+
   #tanggalHari {
-  font-size: 18px;
-  font-weight: bold;
-  text-align: center;
-  margin-top: 5px;
-  color: white;
+    font-size: 13px;
+  }
 }
 </style>
 </head>
