@@ -857,46 +857,68 @@ function updateAlerts(ws){
 }
 setInterval(()=>updateAlerts(),1000);
 loadWorkbook();
-  // JAM BISA DIGESER DENGAN MOUSE
+// JAM DAN INFO KA BISA DIGESER BERSAMA
 const jamGeser = document.getElementById("clock");
+const infoGeser = document.getElementById("infoPersilangan");
 
-if (jamGeser) {
+if (jamGeser && infoGeser) {
   let sedangGeser = false;
-  let selisihX = 0;
-  let selisihY = 0;
+  let posisiAwalX = 0;
+  let posisiAwalY = 0;
+  let jamAwalKiri = 0;
+  let jamAwalAtas = 0;
+  let elemenGeser = null;
 
-  jamGeser.addEventListener("pointerdown", function(e) {
+  function mulaiGeser(e) {
     sedangGeser = true;
+    elemenGeser = e.currentTarget;
 
-    const posisi = jamGeser.getBoundingClientRect();
+    const posisiJam = jamGeser.getBoundingClientRect();
 
-    // Ubah posisi awal dari tengah menjadi koordinat layar
-  jamGeser.style.left = posisi.left + "px";
-jamGeser.style.top = posisi.top + "px";
-jamGeser.style.right = "auto";
-jamGeser.style.transform = "none";
+    jamAwalKiri = posisiJam.left;
+    jamAwalAtas = posisiJam.top;
+    posisiAwalX = e.clientX;
+    posisiAwalY = e.clientY;
 
-    selisihX = e.clientX - posisi.left;
-    selisihY = e.clientY - posisi.top;
+    // Tetapkan posisi jam sebagai koordinat layar
+    jamGeser.style.left = jamAwalKiri + "px";
+    jamGeser.style.top = jamAwalAtas + "px";
+    jamGeser.style.right = "auto";
+    jamGeser.style.transform = "none";
 
-    jamGeser.setPointerCapture(e.pointerId);
+    elemenGeser.setPointerCapture(e.pointerId);
     e.preventDefault();
-  });
+  }
 
-  jamGeser.addEventListener("pointermove", function(e) {
+  function lanjutGeser(e) {
     if (!sedangGeser) return;
 
-    jamGeser.style.left = (e.clientX - selisihX) + "px";
-    jamGeser.style.top = (e.clientY - selisihY) + "px";
+    const gerakX = e.clientX - posisiAwalX;
+    const gerakY = e.clientY - posisiAwalY;
+
+    jamGeser.style.left = (jamAwalKiri + gerakX) + "px";
+    jamGeser.style.top = (jamAwalAtas + gerakY) + "px";
+
     posisikanInfoPersilangan();
-  });
+  }
 
   function berhentiGeser() {
     sedangGeser = false;
+    elemenGeser = null;
   }
 
+  // Bisa mulai menggeser dari jam maupun kotak info
+  jamGeser.addEventListener("pointerdown", mulaiGeser);
+  infoGeser.addEventListener("pointerdown", mulaiGeser);
+
+  jamGeser.addEventListener("pointermove", lanjutGeser);
+  infoGeser.addEventListener("pointermove", lanjutGeser);
+
   jamGeser.addEventListener("pointerup", berhentiGeser);
+  infoGeser.addEventListener("pointerup", berhentiGeser);
+
   jamGeser.addEventListener("pointercancel", berhentiGeser);
+  infoGeser.addEventListener("pointercancel", berhentiGeser);
 }
   function tampilkanTanggal() {
   const sekarang = new Date();
