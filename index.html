@@ -774,30 +774,34 @@ const raw=[...new Set(
 }
 function posisikanInfoPersilangan(){
 
-  const jam=document.getElementById("clock");
-  const kotak=document.getElementById("infoPersilangan");
+  const jam = document.getElementById("clock");
+  const kotak = document.getElementById("infoPersilangan");
 
-  if(!jam||!kotak)return;
+  if(!jam || !kotak) return;
 
-  const posisi=jam.getBoundingClientRect();
+  const posisi = jam.getBoundingClientRect();
 
-  const lebarKotak=kotak.offsetWidth;
-  const batasKanan=window.innerWidth-8;
+  // Samakan lebar kotak info dengan jam geser
+  kotak.style.width = posisi.width + "px";
+  kotak.style.minWidth = "0";
+  kotak.style.maxWidth = "none";
+  kotak.style.boxSizing = "border-box";
 
-  let kiri=posisi.left;
+  const batasKanan = window.innerWidth - 8;
 
-  // Jangan sampai keluar layar HP
-  if(kiri+lebarKotak>batasKanan){
-    kiri=batasKanan-lebarKotak;
+  let kiri = posisi.left;
+
+  if(kiri + posisi.width > batasKanan){
+    kiri = batasKanan - posisi.width;
   }
 
-  if(kiri<8)kiri=8;
+  if(kiri < 8) kiri = 8;
 
-  kotak.style.position="fixed";
-  kotak.style.left=kiri+"px";
-  kotak.style.top=(posisi.bottom+6)+"px";
-  kotak.style.right="auto";
-  kotak.style.zIndex="99999";
+  kotak.style.position = "fixed";
+  kotak.style.left = kiri + "px";
+  kotak.style.top = (posisi.bottom + 6) + "px";
+  kotak.style.right = "auto";
+  kotak.style.zIndex = "99999";
 }
 function updateAlerts(ws){
 
