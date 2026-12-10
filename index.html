@@ -143,50 +143,7 @@ td{
 }
 
 /* TAMPILAN HP: TABEL TETAP LEBAR */
-@media screen and (max-width: 600px) {
-  .toolbar {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 5px;
-    padding: 6px;
-  }
 
-  .toolbar button {
-    font-size: 12px;
-    padding: 6px 8px;
-  }
-
-  .announcer-buttons {
-    width: 100%;
-    justify-content: center;
-    gap: 5px;
-  }
-
-  .announce-btn {
-    font-size: 11px;
-    padding: 6px 8px;
-  }
-
-  .sheet-wrap {
-    width: 100%;
-    max-width: 100%;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-  }
-
-  #sheet {
-    width: max-content !important;
-    zoom: 1 !important;
-  }
-
-#clock {
-  font-size: 28px !important;
-  font-weight: 900 !important;
-  padding: 5px 10px;
-  line-height: 1.1;
-}
-}
 /* Hilangkan garis vertikal di atas tabel */
 #sheet tr.above-header td {
   border-right: none !important;
@@ -270,8 +227,45 @@ touch-action: none;
   line-height: 1.1;
 }
   
+
 /* TAMPILAN HP */
 @media screen and (max-width: 600px) {
+
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 5px;
+    padding: 6px;
+  }
+
+  .toolbar button {
+    font-size: 12px;
+    padding: 6px 8px;
+  }
+
+  .announcer-buttons {
+    width: 100%;
+    justify-content: center;
+    gap: 5px;
+  }
+
+  .announce-btn {
+    font-size: 11px;
+    padding: 6px 8px;
+  }
+
+  .sheet-wrap {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  #sheet {
+    width: max-content !important;
+    zoom: 1 !important;
+  }
 
   .logo-kai {
     width: 65px !important;
@@ -294,13 +288,37 @@ touch-action: none;
   #clockTetap,
   #clock {
     font-size: 28px !important;
+    font-weight: 900 !important;
+    line-height: 1.1;
   }
 
+  #clock {
+    padding: 5px 10px;
+  }
+
+  .logo-bym {
+    width: 55px;
+    height: 50px;
+    top: 8px;
+    right: 8px;
+  }
+}
+
+  /* LOGO BAYEMAN POJOK KANAN ATAS */
+.logo-bym {
+  position: fixed;
+  top: 10px;
+  right: 15px;
+  width: 100px;
+  height: 90px;
+  object-fit: contain;
+  z-index: 10000;
 }
 </style>
 <body>
 
 <header>
+  <img src="logo-bym.png" class="logo-bym" alt="Logo BYM">
 
   <div class="header-monitor">
 
