@@ -443,7 +443,7 @@ function putarAudio(namaFile,tombol){
   });
 }
   
-// SHORTCUT KEYBOARD AUDIO PENGUMUMAN
+// SHORTCUT NUMPAD AUDIO PENGUMUMAN
 document.addEventListener("keydown", function(e){
 
   // Abaikan jika sedang mengetik
@@ -455,21 +455,22 @@ document.addEventListener("keydown", function(e){
     return;
   }
 
+  // Cegah tombol berulang saat ditahan
+  if(e.repeat) return;
+
   const shortcutAudio = {
-    "ArrowLeft": ".announce-btn.brk",
-    "ArrowDown": ".announce-btn.sangkuriang",
-    "ArrowRight": ".announce-btn.dat",
-    "ArrowUp": ".announce-btn.bel"
+    "Numpad1": ".announce-btn.brk",
+    "Numpad5": ".announce-btn.bel",
+    "Numpad2": ".announce-btn.sangkuriang",
+    "Numpad3": ".announce-btn.dat"
   };
 
-  const selector = shortcutAudio[e.key];
+  const selector = shortcutAudio[e.code];
 
   if(!selector) return;
 
-  // Cegah halaman ikut bergulir
   e.preventDefault();
 
-  // Jalankan tombol audio yang sesuai
   const tombol = document.querySelector(selector);
 
   if(tombol){
@@ -477,7 +478,6 @@ document.addEventListener("keydown", function(e){
   }
 
 });
-
 let workbook;
 let activeSheet = null;
 
