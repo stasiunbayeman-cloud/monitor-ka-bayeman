@@ -442,6 +442,42 @@ function putarAudio(namaFile,tombol){
       "Audio gagal diputar: "+namaFile;
   });
 }
+  
+// SHORTCUT KEYBOARD AUDIO PENGUMUMAN
+document.addEventListener("keydown", function(e){
+
+  // Abaikan jika sedang mengetik
+  if(
+    e.target.tagName === "INPUT" ||
+    e.target.tagName === "TEXTAREA" ||
+    e.target.isContentEditable
+  ){
+    return;
+  }
+
+  const shortcutAudio = {
+    "ArrowLeft": ".announce-btn.brk",
+    "ArrowDown": ".announce-btn.sangkuriang",
+    "ArrowRight": ".announce-btn.dat",
+    "ArrowUp": ".announce-btn.bel"
+  };
+
+  const selector = shortcutAudio[e.key];
+
+  if(!selector) return;
+
+  // Cegah halaman ikut bergulir
+  e.preventDefault();
+
+  // Jalankan tombol audio yang sesuai
+  const tombol = document.querySelector(selector);
+
+  if(tombol){
+    tombol.click();
+  }
+
+});
+
 let workbook;
 let activeSheet = null;
 
