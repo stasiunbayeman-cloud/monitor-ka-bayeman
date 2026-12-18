@@ -425,6 +425,7 @@ function putarAudio(namaFile,tombol){
 
   // Putar audio baru
   audioAktif=new Audio(namaFile);
+audioAktif.loop = (namaFile === "bel-stasiun.mp3");
   tombolAktif=tombol;
   statusAudio="play";
   ikon.textContent="Ⅱ";
