@@ -586,7 +586,35 @@ touch-action: none;
 .staff-list .staff-item.shift-nonaktif {
   opacity: 0.85;
 }
+  
+/* JUMLAH KA YANG DILAYANI */
+.staff-ka-count {
+  margin-top: 9px;
+  padding-top: 7px;
+  border-top: 1px solid rgba(255,255,255,0.25);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+}
 
+.staff-ka-label {
+  font-size: 10px;
+  font-weight: bold;
+  color: #ffb15c;
+}
+
+.staff-ka-number {
+  font-size: 21px;
+  font-weight: 900;
+  color: #ffffff;
+  white-space: nowrap;
+}
+
+.staff-ka-unit {
+  font-size: 11px;
+  color: #ffffff;
+}
 </style>
 <body>
 
@@ -847,6 +875,63 @@ async function muatRoster() {
 // TAMPILKAN 3 SHIFT
 // =======================================
 
+  // =======================================
+// HITUNG JUMLAH KA PER SHIFT
+// KOLOM L = DAT BAYEMAN
+// KOLOM M = BRK BAYEMAN
+// =======================================
+
+function hitungKAShift(namaShift) {
+
+  if (!activeSheet) return null;
+
+  let jumlah = 0;
+
+  for (let r = 8; r <= activeSheet.rowCount; r++) {
+
+    const baris = activeSheet.getRow(r);
+
+    const waktuDAT = waktuKeMenit(baris.getCell(12));
+    const waktuBRK = waktuKeMenit(baris.getCell(13));
+
+    const waktuKA = [waktuDAT, waktuBRK].filter(
+      waktu => waktu !== null
+    );
+
+    let masukShift = false;
+
+    waktuKA.forEach(waktu => {
+
+      if (
+        namaShift === "DINAS PAGI" &&
+        waktu >= 360 && waktu < 840
+      ) {
+        masukShift = true;
+      }
+
+      if (
+        namaShift === "DINAS SIANG" &&
+        waktu >= 840 && waktu < 1320
+      ) {
+        masukShift = true;
+      }
+
+      if (
+        namaShift === "DINAS MALAM" &&
+        (waktu >= 1320 || waktu < 360)
+      ) {
+        masukShift = true;
+      }
+
+    });
+
+    // Satu baris KA dihitung satu kali per shift
+    if (masukShift) jumlah++;
+
+  }
+
+  return jumlah;
+}
 function tampilkanPetugasBerdinas() {
 
   if (!rosterSheet) return;
@@ -985,10 +1070,11 @@ const shifts = [
     }
 
     html += `
+    const jumlahKA = hitungKAShift(shift.nama);
      <div class="staff-item ${shift.aktif ? 'shift-aktif' : 'shift-nonaktif'}">
         <div class="staff-role">${shift.nama}</div>
 
-        ${
+            ${
           petugas.length
             ? petugas.map(p => `
                 <div class="staff-name">
@@ -997,6 +1083,17 @@ const shifts = [
               `).join("")
             : '<div class="staff-empty">Tidak ada petugas</div>'
         }
+
+        <div class="staff-ka-count">
+          <span class="staff-ka-label">KA DILAYANI</span>
+          <div>
+            <span class="staff-ka-number">
+              ${jumlahKA === null ? "—" : jumlahKA}
+            </span>
+            <span class="staff-ka-unit">KA</span>
+          </div>
+        </div>
+
       </div>
     `;
   });
@@ -1284,10 +1381,10 @@ async function loadWorkbook(){
       throw new Error("Sheet DAFTAR WAKTU GAPEKA 2026 tidak ditemukan.");
     }
 
- renderSheet(activeSheet);
+renderSheet(activeSheet);
 updateAlerts(activeSheet);
 pasLayar();
-
+tampilkanPetugasBerdinas();
     status.textContent="Jadwal aktif: "+activeSheet.name;
 
   }catch(err){
