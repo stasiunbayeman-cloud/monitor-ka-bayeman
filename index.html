@@ -463,22 +463,22 @@ touch-action: none;
   </div>
 </div>
 
+
 <!-- PANEL CUACA STASIUN BAYEMAN -->
 <div class="weather-panel">
-
   <div class="weather-header">
     <div class="weather-title">
       🌤 KONDISI CUACA STASIUN BAYEMAN
     </div>
-
     <div class="weather-update" id="weatherUpdate">
-      Mengambil data cuaca...
+      Memuat data cuaca...
     </div>
   </div>
 
   <div id="weatherContent">
     Memuat kondisi cuaca...
   </div>
+</div>
 
 </div>
 <div class="sheet-wrap" id="sheetWrap">
@@ -1165,13 +1165,12 @@ function informasiCuaca(kode) {
 }
 
 
-async function muatCuaca() {
 
+async function muatCuaca() {
   const konten = document.getElementById("weatherContent");
   const update = document.getElementById("weatherUpdate");
 
   try {
-
     const response = await fetch(WEATHER_URL);
 
     if (!response.ok) {
@@ -1179,141 +1178,39 @@ async function muatCuaca() {
     }
 
     const data = await response.json();
-
     const sekarang = data.current;
-    const harian = data.daily;
-    const per jam = data.hourly;
-
     const kondisi = informasiCuaca(sekarang.weather_code);
-
-    // Cari peluang hujan pada jam sekarang
-    const jamSekarang = sekarang.time.slice(0, 13);
-
-    let indeksJam = per jam.time.findIndex(
-      waktu => waktu.slice(0, 13) === jamSekarang
-    );
-
-    const peluangHujan =
-      indeksJam >= 0
-        ? per jam.precipitation_probability[indeksJam]
-        : null;
-
-    const peluangHujanText =
-      peluangHujan === null ? "-" : peluangHujan + "%";
 
     const waktuUpdate = new Date().toLocaleTimeString("id-ID", {
       hour: "2-digit",
-      minute: "2-digit"
+      minute: "2-digit",
+      hour12: false
     });
 
     konten.innerHTML = `
-
       <div class="weather-main">
-
-        <div class="weather-icon">
-          ${kondisi[1]}
-        </div>
-
+        <div class="weather-icon">${kondisi[1]}</div>
         <div>
           <div class="weather-temp">
             ${Math.round(sekarang.temperature_2m)}°C
           </div>
-
           <div class="weather-condition">
             ${kondisi[0]}
           </div>
         </div>
-
-      </div>
-
-      <div class="weather-details">
-
-        <div class="weather-item">
-          <div class="weather-item-label">
-            SUHU TERASA
-          </div>
-          <div class="weather-item-value">
-            ${Math.round(sekarang.apparent_temperature)}°C
-          </div>
-        </div>
-
-        <div class="weather-item">
-          <div class="weather-item-label">
-            KELEMBAPAN
-          </div>
-          <div class="weather-item-value">
-            ${sekarang.relative_humidity_2m}%
-          </div>
-        </div>
-
-        <div class="weather-item">
-          <div class="weather-item-label">
-            KECEPATAN ANGIN
-          </div>
-          <div class="weather-item-value">
-            ${sekarang.wind_speed_10m} km/jam
-          </div>
-        </div>
-
-        <div class="weather-item">
-          <div class="weather-item-label">
-            POTENSI HUJAN SAAT INI
-          </div>
-          <div class="weather-item-value">
-            ${peluangHujanText}
-          </div>
-        </div>
-
-        <div class="weather-item">
-          <div class="weather-item-label">
-            SUHU MAKSIMUM
-          </div>
-          <div class="weather-item-value">
-            ${Math.round(harian.temperature_2m_max[0])}°C
-          </div>
-        </div>
-
-        <div class="weather-item">
-          <div class="weather-item-label">
-            SUHU MINIMUM
-          </div>
-          <div class="weather-item-value">
-            ${Math.round(harian.temperature_2m_min[0])}°C
-          </div>
-        </div>
-
-        <div class="weather-item">
-          <div class="weather-item-label">
-            POTENSI HUJAN HARIAN
-          </div>
-          <div class="weather-item-value">
-            ${harian.precipitation_probability_max[0]}%
-          </div>
-        </div>
-
-        <div class="weather-item">
-          <div class="weather-item-label">
-            CURAH HUJAN TERUKUR
-          </div>
-          <div class="weather-item-value">
-            ${sekarang.precipitation} mm
-          </div>
-        </div>
-
       </div>
     `;
 
     update.textContent = "Diperbarui pukul " + waktuUpdate;
 
   } catch (error) {
+    konten.innerHTML = `
+      <div class="weather-error">
+        Data cuaca tidak tersedia
+      </div>
+    `;
 
-    konten.innerHTML =
-      '<div class="weather-error">' +
-      'Gagal mengambil data cuaca. Periksa koneksi internet.' +
-      '</div>';
-
-    update.textContent = "Data cuaca tidak tersedia";
-
+    update.textContent = "Gagal diperbarui";
     console.error("Kesalahan cuaca:", error);
   }
 }
