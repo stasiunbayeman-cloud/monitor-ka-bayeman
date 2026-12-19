@@ -460,10 +460,48 @@ touch-action: none;
   margin-bottom: 9px;
 }
 
+
 .staff-list {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  align-items: stretch;
+}
+
+.staff-item {
+  min-width: 0;
+  background: rgba(255,255,255,0.12);
+  padding: 8px;
+  border-radius: 6px;
+}
+
+.staff-role {
+  font-size: 11px;
+  color: #fbbf24;
+  font-weight: 900;
+  margin-bottom: 5px;
+}
+
+.staff-name {
+  font-size: 12px;
+  font-weight: bold;
+  margin-top: 5px;
+  overflow-wrap: anywhere;
+}
+
+@media(max-width:600px) {
+  .staff-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+  }
+
+  .staff-item {
+    padding: 6px 4px;
+  }
+
+  .staff-name {
+    font-size: 10px;
+  }
 }
 
 .staff-item {
@@ -869,7 +907,7 @@ function tampilkanPetugasBerdinas() {
     }
 
     html += `
-      <div class="staff-item" style="grid-column:1/-1">
+     <div class="staff-item">
         <div class="staff-role">${shift.nama}</div>
 
         ${
