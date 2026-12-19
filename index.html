@@ -837,9 +837,19 @@ function tampilkanPetugasBerdinas() {
     "SEPTEMBER", "OKTOBER", "NOVEMBER", "DESEMBER"
   ];
 
-  tanggalEl.textContent =
-    "ROSTER " + tanggal + " " +
-    namaBulan[bulan - 1] + " " + tahun;
+const namaHari = [
+  "MINGGU", "SENIN", "SELASA", "RABU",
+  "KAMIS", "JUMAT", "SABTU"
+];
+
+const hari = new Date(
+  Date.UTC(tahun, bulan - 1, tanggal)
+).getUTCDay();
+
+tanggalEl.textContent =
+  "ROSTER " + namaHari[hari] + ", " +
+  tanggal + " " + namaBulan[bulan - 1] +
+  " " + tahun;
 
   if (tahun !== 2026 || bulan !== 12) {
     daftarEl.innerHTML =
