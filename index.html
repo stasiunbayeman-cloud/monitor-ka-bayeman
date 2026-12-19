@@ -444,6 +444,30 @@ touch-action: none;
   font-weight: 900;
   letter-spacing: 0.4px;
 }
+  .staff-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 5px;
+}
+
+.staff-pejabat {
+  font-size: 12px;
+  font-weight: 800;
+  color: #ffffff;
+  background: rgba(255,255,255,0.13);
+  border: 1px solid rgba(255,255,255,0.2);
+  padding: 6px 12px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.staff-pejabat span {
+  color: #fbbf24;
+  font-weight: 900;
+}
 
 .staff-shift {
   font-size: 13px;
@@ -606,9 +630,13 @@ touch-action: none;
 
   <!-- PANEL PEKERJA BERDINAS -->
   <div class="staff-panel" id="staffPanel">
-    <div class="staff-title">
-      👷 PEKERJA YANG SEDANG BERDINAS
-    </div>
+   <div class="staff-header">
+  <div class="staff-title">👷 PEKERJA YANG SEDANG BERDINAS</div>
+
+  <div class="staff-pejabat">
+    <span>PEJABAT:</span> KEPALA STASIUN — CATUR RUDY TANTOKO
+  </div>
+</div>
 
     <div class="staff-shift" id="staffShift">
       MEMUAT SHIFT...
