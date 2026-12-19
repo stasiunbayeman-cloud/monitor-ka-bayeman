@@ -908,11 +908,26 @@ tanggalEl.textContent =
   // Kolom G = tanggal 1
   const kolomTanggal = 6 + tanggal;
 
-  const shifts = [
-    { nama: "DINAS PAGI", ppka: "2", pjl: "5" },
-    { nama: "DINAS SIANG", ppka: "3", pjl: "6" },
-    { nama: "DINAS MALAM", ppka: "4", pjl: "7" }
-  ];
+const shifts = [
+  {
+    nama: "DINAS PAGI",
+    ppka: "2",
+    pjl: "5",
+    aktif: jam >= 6 && jam < 14
+  },
+  {
+    nama: "DINAS SIANG",
+    ppka: "3",
+    pjl: "6",
+    aktif: jam >= 14 && jam < 22
+  },
+  {
+    nama: "DINAS MALAM",
+    ppka: "4",
+    pjl: "7",
+    aktif: jam >= 22 || jam < 6
+  }
+];
 
   let html = "";
 
@@ -963,7 +978,7 @@ tanggalEl.textContent =
     }
 
     html += `
-     <div class="staff-item">
+     <div class="staff-item ${shift.aktif ? 'shift-aktif' : 'shift-nonaktif'}">
         <div class="staff-role">${shift.nama}</div>
 
         ${
