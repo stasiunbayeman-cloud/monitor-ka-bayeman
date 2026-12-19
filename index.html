@@ -923,55 +923,56 @@ function tampilkanPetugasBerdinas() {
     `;
   });
 
-  // CLEANING DAN SECURITY
-  const tambahan = [];
 
-  for (let r = 9; r <= 19; r++) {
+// CLEANING DAN SECURITY
+const tambahan = [];
 
-    const baris = rosterSheet.getRow(r);
+for (let r = 9; r <= 19; r++) {
 
-    const nama = String(
-      cellText(baris.getCell(3))
-    ).trim();
+  const baris = rosterSheet.getRow(r);
 
-    const jabatan = String(
-      cellText(baris.getCell(6))
-    ).trim().toUpperCase();
+  const nama = String(
+    cellText(baris.getCell(3))
+  ).trim();
 
-    const kode = String(
-      cellText(baris.getCell(kolomTanggal))
-    ).trim().toLowerCase();
+  const jabatan = String(
+    cellText(baris.getCell(6))
+  ).trim().toUpperCase();
 
-    if (!nama || !kode || kode === "l" || kode === "r") {
-      continue;
-    }
+  const kode = String(
+    cellText(baris.getCell(kolomTanggal))
+  ).trim().toLowerCase();
 
-    if (jabatan === "K2" && kode === "8") {
-      tambahan.push({ posisi: "CLEANING", nama });
-    }
-
-    if (jabatan === "SCURITY" && kode === "9") {
-      tambahan.push({ posisi: "SECURITY", nama });
-    }
+  if (!nama || !kode || kode === "l" || kode === "r") {
+    continue;
   }
 
-  html += `
-    <div class="staff-item" style="grid-column:1/-1">
-      <div class="staff-role">PETUGAS PENDUKUNG</div>
+  if (jabatan === "K2" && kode === "8") {
+    tambahan.push({ posisi: "CLEANING", nama });
+  }
 
-      ${
-        tambahan.length
-          ? tambahan.map(p => `
-              <div class="staff-name">
-                ${p.posisi} — ${p.nama}
-              </div>
-            `).join("")
-          : '<div class="staff-empty">Tidak ada petugas</div>'
-      }
-    </div>
-  `;
+  if (jabatan === "SCURITY" && kode === "9") {
+    tambahan.push({ posisi: "SECURITY", nama });
+  }
+}
 
-  daftarEl.innerHTML = html;
+html += `
+  <div class="staff-item">
+    <div class="staff-role">PETUGAS PENDUKUNG</div>
+
+    ${
+      tambahan.length
+        ? tambahan.map(p => `
+            <div class="staff-name">
+              ${p.posisi} — ${p.nama}
+            </div>
+          `).join("")
+        : '<div class="staff-empty">Tidak ada petugas</div>'
+    }
+  </div>
+`;
+
+daftarEl.innerHTML = html;
 }
 
 
