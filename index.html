@@ -319,6 +319,105 @@ touch-action: none;
   z-index: 10;
   pointer-events: none;
 }
+  /* PANEL CUACA STASIUN BAYEMAN */
+.weather-panel {
+  margin: 10px;
+  padding: 12px 16px;
+  background: linear-gradient(135deg, #12345a, #1e5688);
+  color: white;
+  border-radius: 10px;
+  box-shadow: 0 3px 9px rgba(0,0,0,0.15);
+}
+
+.weather-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.weather-title {
+  font-weight: 900;
+  font-size: 15px;
+  letter-spacing: 0.5px;
+}
+
+.weather-update {
+  font-size: 11px;
+  color: #dbeafe;
+}
+
+.weather-main {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.weather-icon {
+  font-size: 45px;
+  line-height: 1;
+}
+
+.weather-temp {
+  font-size: 35px;
+  font-weight: 900;
+}
+
+.weather-condition {
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.weather-details {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(100px, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.weather-item {
+  background: rgba(255,255,255,0.12);
+  padding: 9px;
+  border-radius: 7px;
+}
+
+.weather-item-label {
+  font-size: 11px;
+  color: #dbeafe;
+}
+
+.weather-item-value {
+  font-size: 16px;
+  font-weight: 900;
+  margin-top: 4px;
+}
+
+.weather-error {
+  font-size: 12px;
+  color: #ffdddd;
+}
+
+@media(max-width:600px) {
+  .weather-panel {
+    margin: 7px;
+    padding: 10px;
+  }
+
+  .weather-details {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .weather-temp {
+    font-size: 29px;
+  }
+
+  .weather-icon {
+    font-size: 37px;
+  }
+}
 </style>
 <body>
 
@@ -364,7 +463,24 @@ touch-action: none;
   </div>
 </div>
 
+<!-- PANEL CUACA STASIUN BAYEMAN -->
+<div class="weather-panel">
 
+  <div class="weather-header">
+    <div class="weather-title">
+      🌤 KONDISI CUACA STASIUN BAYEMAN
+    </div>
+
+    <div class="weather-update" id="weatherUpdate">
+      Mengambil data cuaca...
+    </div>
+  </div>
+
+  <div id="weatherContent">
+    Memuat kondisi cuaca...
+  </div>
+
+</div>
 <div class="sheet-wrap" id="sheetWrap">
   <table id="sheet"></table>
 </div>
@@ -998,6 +1114,215 @@ if (jamGeser && infoGeser) {
 
 tampilkanTanggal();
 setInterval(tampilkanTanggal, 60000);
+  // =====================================
+// CUACA REAL-TIME STASIUN BAYEMAN
+// =====================================
+
+const WEATHER_URL =
+  "https://api.open-meteo.com/v1/forecast" +
+  "?latitude=-7.7346" +
+  "&longitude=113.11879" +
+  "&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m" +
+  "&hourly=precipitation_probability" +
+  "&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max" +
+  "&timezone=Asia%2FJakarta" +
+  "&forecast_days=1";
+
+function informasiCuaca(kode) {
+
+  const daftar = {
+    0: ["Cerah", "☀️"],
+    1: ["Cerah berawan", "🌤️"],
+    2: ["Berawan sebagian", "⛅"],
+    3: ["Berawan", "☁️"],
+    45: ["Kabut", "🌫️"],
+    48: ["Kabut tebal", "🌫️"],
+    51: ["Gerimis ringan", "🌦️"],
+    53: ["Gerimis", "🌦️"],
+    55: ["Gerimis lebat", "🌧️"],
+    56: ["Gerimis beku", "🌧️"],
+    57: ["Gerimis beku lebat", "🌧️"],
+    61: ["Hujan ringan", "🌧️"],
+    63: ["Hujan sedang", "🌧️"],
+    65: ["Hujan lebat", "🌧️"],
+    66: ["Hujan beku ringan", "🌧️"],
+    67: ["Hujan beku lebat", "🌧️"],
+    71: ["Salju ringan", "🌨️"],
+    73: ["Salju sedang", "🌨️"],
+    75: ["Salju lebat", "🌨️"],
+    77: ["Butiran salju", "🌨️"],
+    80: ["Hujan lokal ringan", "🌦️"],
+    81: ["Hujan lokal sedang", "🌧️"],
+    82: ["Hujan lokal lebat", "⛈️"],
+    85: ["Hujan salju ringan", "🌨️"],
+    86: ["Hujan salju lebat", "🌨️"],
+    95: ["Badai petir", "⛈️"],
+    96: ["Badai petir dan hujan es", "⛈️"],
+    99: ["Badai petir kuat", "⛈️"]
+  };
+
+  return daftar[kode] || ["Tidak diketahui", "🌡️"];
+}
+
+
+async function muatCuaca() {
+
+  const konten = document.getElementById("weatherContent");
+  const update = document.getElementById("weatherUpdate");
+
+  try {
+
+    const response = await fetch(WEATHER_URL);
+
+    if (!response.ok) {
+      throw new Error("Data cuaca tidak tersedia");
+    }
+
+    const data = await response.json();
+
+    const sekarang = data.current;
+    const harian = data.daily;
+    const per jam = data.hourly;
+
+    const kondisi = informasiCuaca(sekarang.weather_code);
+
+    // Cari peluang hujan pada jam sekarang
+    const jamSekarang = sekarang.time.slice(0, 13);
+
+    let indeksJam = per jam.time.findIndex(
+      waktu => waktu.slice(0, 13) === jamSekarang
+    );
+
+    const peluangHujan =
+      indeksJam >= 0
+        ? per jam.precipitation_probability[indeksJam]
+        : null;
+
+    const peluangHujanText =
+      peluangHujan === null ? "-" : peluangHujan + "%";
+
+    const waktuUpdate = new Date().toLocaleTimeString("id-ID", {
+      hour: "2-digit",
+      minute: "2-digit"
+    });
+
+    konten.innerHTML = `
+
+      <div class="weather-main">
+
+        <div class="weather-icon">
+          ${kondisi[1]}
+        </div>
+
+        <div>
+          <div class="weather-temp">
+            ${Math.round(sekarang.temperature_2m)}°C
+          </div>
+
+          <div class="weather-condition">
+            ${kondisi[0]}
+          </div>
+        </div>
+
+      </div>
+
+      <div class="weather-details">
+
+        <div class="weather-item">
+          <div class="weather-item-label">
+            SUHU TERASA
+          </div>
+          <div class="weather-item-value">
+            ${Math.round(sekarang.apparent_temperature)}°C
+          </div>
+        </div>
+
+        <div class="weather-item">
+          <div class="weather-item-label">
+            KELEMBAPAN
+          </div>
+          <div class="weather-item-value">
+            ${sekarang.relative_humidity_2m}%
+          </div>
+        </div>
+
+        <div class="weather-item">
+          <div class="weather-item-label">
+            KECEPATAN ANGIN
+          </div>
+          <div class="weather-item-value">
+            ${sekarang.wind_speed_10m} km/jam
+          </div>
+        </div>
+
+        <div class="weather-item">
+          <div class="weather-item-label">
+            POTENSI HUJAN SAAT INI
+          </div>
+          <div class="weather-item-value">
+            ${peluangHujanText}
+          </div>
+        </div>
+
+        <div class="weather-item">
+          <div class="weather-item-label">
+            SUHU MAKSIMUM
+          </div>
+          <div class="weather-item-value">
+            ${Math.round(harian.temperature_2m_max[0])}°C
+          </div>
+        </div>
+
+        <div class="weather-item">
+          <div class="weather-item-label">
+            SUHU MINIMUM
+          </div>
+          <div class="weather-item-value">
+            ${Math.round(harian.temperature_2m_min[0])}°C
+          </div>
+        </div>
+
+        <div class="weather-item">
+          <div class="weather-item-label">
+            POTENSI HUJAN HARIAN
+          </div>
+          <div class="weather-item-value">
+            ${harian.precipitation_probability_max[0]}%
+          </div>
+        </div>
+
+        <div class="weather-item">
+          <div class="weather-item-label">
+            CURAH HUJAN TERUKUR
+          </div>
+          <div class="weather-item-value">
+            ${sekarang.precipitation} mm
+          </div>
+        </div>
+
+      </div>
+    `;
+
+    update.textContent = "Diperbarui pukul " + waktuUpdate;
+
+  } catch (error) {
+
+    konten.innerHTML =
+      '<div class="weather-error">' +
+      'Gagal mengambil data cuaca. Periksa koneksi internet.' +
+      '</div>';
+
+    update.textContent = "Data cuaca tidak tersedia";
+
+    console.error("Kesalahan cuaca:", error);
+  }
+}
+
+// Ambil data pertama kali
+muatCuaca();
+
+// Perbarui otomatis setiap 10 menit
+setInterval(muatCuaca, 10 * 60 * 1000);
 </script>
 </body>
 </html>
