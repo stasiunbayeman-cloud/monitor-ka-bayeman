@@ -703,6 +703,8 @@ document.addEventListener("keydown", function(e){
 
 });
   
+
+
 // =======================================
 // PEKERJA YANG SEDANG BERDINAS
 // SUMBER: roster-desember.xlsx
@@ -715,6 +717,9 @@ async function muatRoster() {
   const daftar = document.getElementById("staffList");
 
   try {
+    daftar.innerHTML =
+      '<div class="staff-empty">Memuat data roster...</div>';
+
     const response = await fetch(
       "roster-desember.xlsx?v=" + Date.now()
     );
@@ -746,10 +751,6 @@ async function muatRoster() {
   }
 }
 
-async function muatRoster() {
-  // SCRIPT MUAT ROSTER TETAP
-}
-
 
 // =======================================
 // TAMPILKAN 3 SHIFT
@@ -757,8 +758,182 @@ async function muatRoster() {
 
 function tampilkanPetugasBerdinas() {
 
-  // TEMPEL SELURUH SCRIPT BARU 3 SHIFT DI SINI
+  if (!rosterSheet) return;
 
+  const tanggalEl = document.getElementById("staffDate");
+  const shiftEl = document.getElementById("staffShift");
+  const daftarEl = document.getElementById("staffList");
+
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Asia/Jakarta",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      hourCycle: "h23"
+    }).formatToParts(new Date()).map(p => [p.type, p.value])
+  );
+
+  let tahun = Number(parts.year);
+  let bulan = Number(parts.month);
+  let tanggal = Number(parts.day);
+  const jam = Number(parts.hour);
+
+  // Dini hari masih menggunakan roster tanggal sebelumnya
+  if (jam < 6) {
+    const kemarin = new Date(
+      Date.UTC(tahun, bulan - 1, tanggal - 1)
+    );
+
+    tahun = kemarin.getUTCFullYear();
+    bulan = kemarin.getUTCMonth() + 1;
+    tanggal = kemarin.getUTCDate();
+  }
+
+  shiftEl.textContent = "PAGI • SIANG • MALAM";
+
+  const namaBulan = [
+    "JANUARI", "FEBRUARI", "MARET", "APRIL",
+    "MEI", "JUNI", "JULI", "AGUSTUS",
+    "SEPTEMBER", "OKTOBER", "NOVEMBER", "DESEMBER"
+  ];
+
+  tanggalEl.textContent =
+    "ROSTER " + tanggal + " " +
+    namaBulan[bulan - 1] + " " + tahun;
+
+  if (tahun !== 2026 || bulan !== 12) {
+    daftarEl.innerHTML =
+      '<div class="staff-empty">' +
+      'Roster untuk tanggal ini belum tersedia.' +
+      '</div>';
+    return;
+  }
+
+  // Kolom G = tanggal 1
+  const kolomTanggal = 6 + tanggal;
+
+  const shifts = [
+    { nama: "DINAS PAGI", ppka: "2", pjl: "5" },
+    { nama: "DINAS SIANG", ppka: "3", pjl: "6" },
+    { nama: "DINAS MALAM", ppka: "4", pjl: "7" }
+  ];
+
+  let html = "";
+
+  shifts.forEach(shift => {
+
+    const petugas = [];
+
+    for (let r = 9; r <= 19; r++) {
+
+      const baris = rosterSheet.getRow(r);
+
+      const nama = String(
+        cellText(baris.getCell(3))
+      ).trim();
+
+      const jabatan = String(
+        cellText(baris.getCell(6))
+      ).trim().toUpperCase();
+
+      const kode = String(
+        cellText(baris.getCell(kolomTanggal))
+      ).trim().toLowerCase();
+
+      if (!nama || !kode || kode === "l" || kode === "r") {
+        continue;
+      }
+
+      let posisi = "";
+
+      if (jabatan === "KS" && kode === shift.ppka) {
+        posisi = "KS";
+
+      } else if (jabatan === "PPKA") {
+
+        if (kode === shift.ppka) {
+          posisi = "PPKA";
+        } else if (kode === shift.ppka + "a") {
+          posisi = "MELOPEN PPKA";
+        }
+
+      } else if (jabatan === "PJL OUTS" && kode === shift.pjl) {
+        posisi = "PJL";
+      }
+
+      if (posisi) {
+        petugas.push({ nama, posisi });
+      }
+    }
+
+    html += `
+      <div class="staff-item" style="grid-column:1/-1">
+        <div class="staff-role">${shift.nama}</div>
+
+        ${
+          petugas.length
+            ? petugas.map(p => `
+                <div class="staff-name">
+                  ${p.posisi} — ${p.nama}
+                </div>
+              `).join("")
+            : '<div class="staff-empty">Tidak ada petugas</div>'
+        }
+      </div>
+    `;
+  });
+
+  // CLEANING DAN SECURITY
+  const tambahan = [];
+
+  for (let r = 9; r <= 19; r++) {
+
+    const baris = rosterSheet.getRow(r);
+
+    const nama = String(
+      cellText(baris.getCell(3))
+    ).trim();
+
+    const jabatan = String(
+      cellText(baris.getCell(6))
+    ).trim().toUpperCase();
+
+    const kode = String(
+      cellText(baris.getCell(kolomTanggal))
+    ).trim().toLowerCase();
+
+    if (!nama || !kode || kode === "l" || kode === "r") {
+      continue;
+    }
+
+    if (jabatan === "K2" && kode === "8") {
+      tambahan.push({ posisi: "CLEANING", nama });
+    }
+
+    if (jabatan === "SCURITY" && kode === "9") {
+      tambahan.push({ posisi: "SECURITY", nama });
+    }
+  }
+
+  html += `
+    <div class="staff-item" style="grid-column:1/-1">
+      <div class="staff-role">PETUGAS PENDUKUNG</div>
+
+      ${
+        tambahan.length
+          ? tambahan.map(p => `
+              <div class="staff-name">
+                ${p.posisi} — ${p.nama}
+              </div>
+            `).join("")
+          : '<div class="staff-empty">Tidak ada petugas</div>'
+      }
+    </div>
+  `;
+
+  daftarEl.innerHTML = html;
 }
 
 
@@ -768,11 +943,7 @@ function tampilkanPetugasBerdinas() {
 
 muatRoster();
 setInterval(tampilkanPetugasBerdinas, 60 * 1000);
-// Muat roster pertama kali
-muatRoster();
 
-// Perbarui tampilan setiap menit
-setInterval(tampilkanPetugasBerdinas, 60 * 1000);
 
 let workbook;
 let activeSheet = null;
