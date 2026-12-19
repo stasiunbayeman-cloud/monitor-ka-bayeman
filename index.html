@@ -561,7 +561,7 @@ touch-action: none;
     padding: 10px;
   }
 }
-/* SHIFT AKTIF - NAVY SOFT + ORANYE */
+/* SHIFT AKTIF */
 .staff-list .staff-item.shift-aktif {
   background: #344e63 !important;
   border: 1px solid #526d82 !important;
@@ -569,17 +569,24 @@ touch-action: none;
   opacity: 1 !important;
 }
 
+/* NAMA PETUGAS TETAP PUTIH */
+.staff-list .staff-item.shift-aktif .staff-name {
+  color: #ffffff !important;
+}
+
+/* KHUSUS JUDUL DINAS SIANG BERWARNA ORANYE */
 .staff-list .staff-item.shift-aktif .staff-role {
   color: #ffb15c !important;
 }
 
-.staff-list .staff-item.shift-aktif .staff-name {
-  color: #ffb15c !important;
+.staff-list .staff-item.shift-aktif:not(:has(.staff-role)) {
+  color: #ffffff !important;
 }
 
 .staff-list .staff-item.shift-nonaktif {
   opacity: 0.85;
 }
+
 </style>
 <body>
 
