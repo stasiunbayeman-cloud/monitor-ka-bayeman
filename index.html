@@ -418,6 +418,88 @@ touch-action: none;
     font-size: 37px;
   }
 }
+  
+/* PANEL CUACA DAN PEKERJA BERDINAS */
+.info-panels {
+  display: grid;
+  grid-template-columns: minmax(240px, 1fr) minmax(280px, 1.2fr);
+  gap: 10px;
+  margin: 10px;
+  align-items: stretch;
+}
+
+.info-panels .weather-panel {
+  margin: 0;
+}
+
+.staff-panel {
+  background: linear-gradient(135deg, #12345a, #1e5688);
+  color: white;
+  border-radius: 10px;
+  padding: 12px 16px;
+  box-shadow: 0 3px 9px rgba(0,0,0,0.15);
+}
+
+.staff-title {
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: 0.4px;
+}
+
+.staff-shift {
+  font-size: 13px;
+  font-weight: bold;
+  color: #fbbf24;
+  margin-top: 5px;
+}
+
+.staff-date {
+  font-size: 11px;
+  color: #dbeafe;
+  margin-top: 3px;
+  margin-bottom: 9px;
+}
+
+.staff-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.staff-item {
+  background: rgba(255,255,255,0.12);
+  padding: 7px 9px;
+  border-radius: 6px;
+}
+
+.staff-role {
+  font-size: 10px;
+  color: #bfdbfe;
+  font-weight: bold;
+}
+
+.staff-name {
+  font-size: 13px;
+  font-weight: bold;
+  margin-top: 3px;
+}
+
+.staff-empty {
+  font-size: 12px;
+  color: #dbeafe;
+}
+
+@media(max-width:600px) {
+  .info-panels {
+    grid-template-columns: 1fr;
+    margin: 7px;
+  }
+
+  .staff-panel {
+    padding: 10px;
+  }
+}
+
 </style>
 <body>
 
@@ -464,20 +546,45 @@ touch-action: none;
 </div>
 
 
-<!-- PANEL CUACA STASIUN BAYEMAN -->
-<div class="weather-panel">
-  <div class="weather-header">
-    <div class="weather-title">
-      🌤 KONDISI CUACA STASIUN BAYEMAN
+
+<!-- PANEL CUACA DAN PEKERJA BERDINAS -->
+<div class="info-panels">
+
+  <!-- PANEL CUACA -->
+  <div class="weather-panel">
+    <div class="weather-header">
+      <div class="weather-title">
+        🌤 KONDISI CUACA STASIUN BAYEMAN
+      </div>
+      <div class="weather-update" id="weatherUpdate">
+        Memuat data cuaca...
+      </div>
     </div>
-    <div class="weather-update" id="weatherUpdate">
-      Memuat data cuaca...
+
+    <div id="weatherContent">
+      Memuat kondisi cuaca...
     </div>
   </div>
 
-  <div id="weatherContent">
-    Memuat kondisi cuaca...
+  <!-- PANEL PEKERJA BERDINAS -->
+  <div class="staff-panel" id="staffPanel">
+    <div class="staff-title">
+      👷 PEKERJA YANG SEDANG BERDINAS
+    </div>
+
+    <div class="staff-shift" id="staffShift">
+      MEMUAT SHIFT...
+    </div>
+
+    <div class="staff-date" id="staffDate">
+      Memuat tanggal roster...
+    </div>
+
+    <div class="staff-list" id="staffList">
+      <div class="staff-empty">Memuat data petugas...</div>
+    </div>
   </div>
+
 </div>
 
 </div>
@@ -595,6 +702,226 @@ document.addEventListener("keydown", function(e){
   }
 
 });
+  
+// =======================================
+// PEKERJA YANG SEDANG BERDINAS
+// SUMBER: roster-desember.xlsx
+// =======================================
+
+let rosterWorkbook = null;
+let rosterSheet = null;
+
+async function muatRoster() {
+  const daftar = document.getElementById("staffList");
+
+  try {
+    const response = await fetch(
+      "roster-desember.xlsx?v=" + Date.now()
+    );
+
+    if (!response.ok) {
+      throw new Error("File roster-desember.xlsx tidak ditemukan.");
+    }
+
+    const buffer = await response.arrayBuffer();
+
+    rosterWorkbook = new ExcelJS.Workbook();
+    await rosterWorkbook.xlsx.load(buffer);
+
+    rosterSheet = rosterWorkbook.getWorksheet("Desember 2026");
+
+    if (!rosterSheet) {
+      throw new Error("Sheet Desember 2026 tidak ditemukan.");
+    }
+
+    tampilkanPetugasBerdinas();
+
+  } catch (error) {
+    daftar.innerHTML =
+      '<div class="staff-empty">' +
+      'Gagal memuat roster: ' + error.message +
+      '</div>';
+
+    console.error("Kesalahan roster:", error);
+  }
+}
+
+function tampilkanPetugasBerdinas() {
+  if (!rosterSheet) return;
+
+  const shiftEl = document.getElementById("staffShift");
+  const tanggalEl = document.getElementById("staffDate");
+  const daftarEl = document.getElementById("staffList");
+
+  // Ambil tanggal dan jam WIB
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Asia/Jakarta",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23"
+    }).formatToParts(new Date()).map(p => [p.type, p.value])
+  );
+
+  let tahun = Number(parts.year);
+  let bulan = Number(parts.month);
+  let tanggal = Number(parts.day);
+  const jam = Number(parts.hour);
+  const menit = Number(parts.minute);
+
+  let shift;
+  let kodePPKA;
+  let kodePJL;
+
+  // Penentuan shift berdasarkan WIB
+  if (jam >= 6 && jam < 14) {
+    shift = "DINAS PAGI";
+    kodePPKA = "2";
+    kodePJL = "5";
+
+  } else if (jam >= 14 && jam < 22) {
+    shift = "DINAS SIANG";
+    kodePPKA = "3";
+    kodePJL = "6";
+
+  } else {
+    shift = "DINAS MALAM";
+    kodePPKA = "4";
+    kodePJL = "7";
+  }
+
+  // Pukul 00.00–05.59 masih menggunakan
+  // roster tanggal sebelumnya
+  if (jam < 6) {
+    const kemarin = new Date(
+      Date.UTC(tahun, bulan - 1, tanggal - 1)
+    );
+
+    tahun = kemarin.getUTCFullYear();
+    bulan = kemarin.getUTCMonth() + 1;
+    tanggal = kemarin.getUTCDate();
+  }
+
+  shiftEl.textContent = shift;
+
+  const namaBulan = [
+    "JANUARI", "FEBRUARI", "MARET", "APRIL",
+    "MEI", "JUNI", "JULI", "AGUSTUS",
+    "SEPTEMBER", "OKTOBER", "NOVEMBER", "DESEMBER"
+  ];
+
+  tanggalEl.textContent =
+    "ROSTER " + tanggal + " " +
+    namaBulan[bulan - 1] + " " + tahun;
+
+  // File yang tersedia saat ini adalah roster Desember 2026
+  if (tahun !== 2026 || bulan !== 12) {
+    daftarEl.innerHTML =
+      '<div class="staff-empty">' +
+      'Roster untuk tanggal ini belum tersedia.' +
+      '</div>';
+    return;
+  }
+
+  // Kolom G = tanggal 1
+  // Kolom AK = tanggal 31
+  const kolomTanggal = 6 + tanggal;
+
+  const petugas = [];
+
+  for (let r = 9; r <= 19; r++) {
+    const baris = rosterSheet.getRow(r);
+
+    const nama = String(
+      baris.getCell(3).text || ""
+    ).trim();
+
+    const jabatan = String(
+      baris.getCell(6).text || ""
+    ).trim().toUpperCase();
+
+    const kode = String(
+      baris.getCell(kolomTanggal).text || ""
+    ).trim().toLowerCase();
+
+    if (!nama || !kode) continue;
+
+    // REST dan LIBUR tidak ditampilkan
+    if (kode === "r" || kode === "l") continue;
+
+    let tampil = false;
+    let posisi = jabatan;
+
+    // KS mengikuti shift PPKA
+    if (jabatan === "KS") {
+      tampil = kode === kodePPKA;
+      posisi = "KS";
+    }
+
+    // PPKA reguler dan Melopen
+    else if (jabatan === "PPKA") {
+      tampil =
+        kode === kodePPKA ||
+        kode === kodePPKA + "a";
+
+      if (kode === kodePPKA + "a") {
+        posisi = "MELOPEN PPKA";
+      } else {
+        posisi = "PPKA";
+      }
+    }
+
+    // PJL
+    else if (jabatan === "PJL OUTS") {
+      tampil = kode === kodePJL;
+      posisi = "PJL";
+    }
+
+    // Cleaning
+    else if (jabatan === "K2") {
+      tampil = kode === "8";
+      posisi = "CLEANING";
+    }
+
+    // Security
+    else if (jabatan === "SCURITY") {
+      tampil = kode === "9";
+      posisi = "SECURITY";
+    }
+
+    if (tampil) {
+      petugas.push({
+        nama: nama,
+        posisi: posisi
+      });
+    }
+  }
+
+  if (petugas.length === 0) {
+    daftarEl.innerHTML =
+      '<div class="staff-empty">' +
+      'Tidak ada data petugas berdinas.' +
+      '</div>';
+    return;
+  }
+
+  daftarEl.innerHTML = petugas.map(p => `
+    <div class="staff-item">
+      <div class="staff-role">${p.posisi}</div>
+      <div class="staff-name">${p.nama}</div>
+    </div>
+  `).join("");
+}
+
+// Muat roster pertama kali
+muatRoster();
+
+// Perbarui tampilan setiap menit
+setInterval(tampilkanPetugasBerdinas, 60 * 1000);
+
 let workbook;
 let activeSheet = null;
 
