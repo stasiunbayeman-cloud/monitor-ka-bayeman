@@ -853,6 +853,175 @@ header {
   }
 }
 
+/* =====================================
+   TOMBOL DAN PANEL KALKULATOR PERSELINGAN
+===================================== */
+
+.btn-kalkulator {
+  background: linear-gradient(135deg, #f59e0b, #ea580c) !important;
+  color: #fff !important;
+  font-weight: 900;
+  letter-spacing: .3px;
+  border: 1px solid rgba(255,255,255,.25) !important;
+  box-shadow: 0 3px 9px rgba(234,88,12,.22);
+}
+
+.btn-kalkulator:hover {
+  filter: brightness(1.12);
+}
+
+.kalkulator-panel {
+  display: none;
+  margin: 12px;
+  padding: 20px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #102d4d, #1c4d78);
+  color: white;
+  box-shadow: 0 6px 20px rgba(0,0,0,.16);
+}
+
+.kalkulator-panel.terbuka {
+  display: block;
+}
+
+.kalkulator-heading {
+  font-size: 18px;
+  font-weight: 900;
+}
+
+.kalkulator-subheading {
+  font-size: 11px;
+  color: #cbdcf0;
+  margin-top: 5px;
+}
+
+.kalkulator-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.kalkulator-field {
+  background: rgba(255,255,255,.09);
+  border: 1px solid rgba(255,255,255,.15);
+  padding: 15px;
+  border-radius: 12px;
+}
+
+.kalkulator-field label {
+  display: block;
+  font-size: 12px;
+  font-weight: 900;
+  margin-bottom: 10px;
+}
+
+.kalkulator-field input {
+  width: 100%;
+  padding: 12px;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background: white;
+  color: #12345a;
+  font-size: 23px;
+  font-weight: 900;
+  text-align: center;
+  outline: none;
+}
+
+.kalkulator-field input:focus {
+  border-color: #f59e0b;
+}
+
+.kalkulator-field small {
+  display: block;
+  margin-top: 7px;
+  color: #dbeafe;
+  font-size: 10px;
+}
+
+.kalkulator-result {
+  background: white;
+  color: #12345a;
+  padding: 17px;
+  border-radius: 12px;
+  margin-top: 14px;
+}
+
+.kalkulator-result-label {
+  font-size: 11px;
+  color: #64748b;
+  font-weight: 900;
+}
+
+.kalkulator-result-number {
+  font-size: 34px;
+  color: #ea8a00;
+  font-weight: 900;
+  margin: 5px 0;
+}
+
+.kalkulator-result-status {
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.kalkulator-result-desc {
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.6;
+  margin-top: 7px;
+}
+
+.kalkulator-warning {
+  margin-top: 12px;
+  padding: 12px;
+  background: rgba(245,158,11,.14);
+  border-left: 4px solid #f59e0b;
+  border-radius: 8px;
+  font-size: 11px;
+  line-height: 1.6;
+  color: #fff0cc;
+}
+
+.kalkulator-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 13px;
+  flex-wrap: wrap;
+}
+
+.kalkulator-actions button {
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.kalkulator-reset {
+  background: #64748b !important;
+}
+
+@media(max-width:600px) {
+  .btn-kalkulator {
+    width: 100%;
+    font-size: 11px !important;
+    padding: 9px !important;
+  }
+
+  .kalkulator-panel {
+    margin: 8px;
+    padding: 14px;
+  }
+
+  .kalkulator-grid {
+    grid-template-columns: 1fr;
+    gap: 9px;
+  }
+
+  .kalkulator-heading {
+    font-size: 15px;
+  }
+}
+
 </style>
 <body>
 
@@ -894,10 +1063,100 @@ header {
 
     <button class="announce-btn dat" onclick="putarAudio('supas-dat.mp3', this)">SUPAS DAT <span class="audio-icon">▶</span></button>
 
-    <button class="announce-btn bel" onclick="putarAudio('bel-stasiun.mp3', this)">BEL STASIUN <span class="audio-icon">▶</span></button>
+   <button class="announce-btn bel" onclick="putarAudio('bel-stasiun.mp3', this)">BEL STASIUN <span class="audio-icon">▶</span></button>
+
+<button type="button" class="btn-kalkulator" onclick="toggleKalkulator()">
+  ⚠ KALKULATOR PERSELINGAN
+</button>
   </div>
 </div>
 
+
+<!-- KALKULATOR PERSELINGAN BAYEMAN -->
+<div class="kalkulator-panel" id="kalkulatorPanel">
+
+  <div class="kalkulator-heading">
+    ⚠ ANALISIS PERSELINGAN KA
+  </div>
+
+  <div class="kalkulator-subheading">
+    KALKULATOR KETERLAMBATAN ARAH HULU DAN HILIR
+    • STASIUN BAYEMAN
+  </div>
+
+  <div class="kalkulator-grid">
+
+    <div class="kalkulator-field">
+      <label>ARAH HILIR — MALASAN</label>
+      <input
+        type="number"
+        id="delayMalasan"
+        min="0"
+        step="1"
+        value="0"
+        oninput="hitungAnalisisSilang()"
+        placeholder="0"
+      >
+      <small>Keterlambatan dalam menit</small>
+    </div>
+
+    <div class="kalkulator-field">
+      <label>ARAH HULU — PASURUAN</label>
+      <input
+        type="number"
+        id="delayPasuruan"
+        min="0"
+        step="1"
+        value="0"
+        oninput="hitungAnalisisSilang()"
+        placeholder="0"
+      >
+      <small>Keterlambatan dalam menit</small>
+    </div>
+
+  </div>
+
+  <div class="kalkulator-result">
+
+    <div class="kalkulator-result-label">
+      SELISIH KETERLAMBATAN
+    </div>
+
+    <div class="kalkulator-result-number" id="hasilSelisih">
+      0 MENIT
+    </div>
+
+    <div class="kalkulator-result-status" id="hasilStatus">
+      Kedua arah tepat waktu
+    </div>
+
+    <div class="kalkulator-result-desc" id="hasilKeterangan">
+      Masukkan keterlambatan kedua arah untuk memulai analisis.
+    </div>
+
+  </div>
+
+  <div class="kalkulator-warning">
+    <strong>⚠ PERHATIAN PPKA BAYEMAN</strong><br>
+    Hasil ini merupakan perbandingan keterlambatan awal,
+    bukan keputusan pemindahan persilangan.
+    Tetap perhatikan GAPEKA, waktu tempuh, fasilitas,
+    dan ketentuan operasional.
+  </div>
+
+  <div class="kalkulator-actions">
+    <button type="button" class="kalkulator-reset"
+      onclick="resetAnalisisSilang()">
+      ↻ RESET
+    </button>
+
+    <button type="button"
+      onclick="toggleKalkulator()">
+      TUTUP KALKULATOR
+    </button>
+  </div>
+
+</div>
 
 
 <!-- PANEL CUACA DAN PEKERJA BERDINAS -->
@@ -2031,6 +2290,76 @@ muatCuaca();
 
 // Perbarui otomatis setiap 3 menit
 setInterval(muatCuaca, 1 * 60 * 1000);
+  
+// =====================================
+// KALKULATOR PERSELINGAN STASIUN BAYEMAN
+// =====================================
+
+function toggleKalkulator() {
+  const panel = document.getElementById("kalkulatorPanel");
+  panel.classList.toggle("terbuka");
+}
+
+function hitungAnalisisSilang() {
+
+  const malasan = Math.max(
+    0,
+    Number(document.getElementById("delayMalasan").value) || 0
+  );
+
+  const pasuruan = Math.max(
+    0,
+    Number(document.getElementById("delayPasuruan").value) || 0
+  );
+
+  const selisih = Math.abs(malasan - pasuruan);
+
+  document.getElementById("hasilSelisih").textContent =
+    selisih + " MENIT";
+
+  const status = document.getElementById("hasilStatus");
+  const keterangan = document.getElementById("hasilKeterangan");
+
+  if (malasan === 0 && pasuruan === 0) {
+
+    status.textContent = "Kedua arah tepat waktu";
+    keterangan.textContent =
+      "Belum ada keterlambatan yang dimasukkan.";
+
+  } else if (malasan === pasuruan) {
+
+    status.textContent = "Keterlambatan kedua arah seimbang";
+    keterangan.textContent =
+      "Kedua arah memiliki keterlambatan sama. " +
+      "Perlu pemeriksaan jadwal persilangan.";
+
+  } else if (malasan > pasuruan) {
+
+    status.textContent = "Arah Malasan lebih terlambat";
+    keterangan.textContent =
+      "Keterlambatan arah hilir lebih besar " +
+      "dibandingkan arah hulu.";
+
+  } else {
+
+    status.textContent = "Arah Pasuruan lebih terlambat";
+    keterangan.textContent =
+      "Keterlambatan arah hulu lebih besar " +
+      "dibandingkan arah hilir.";
+
+  }
+}
+
+function resetAnalisisSilang() {
+
+  document.getElementById("delayMalasan").value = 0;
+  document.getElementById("delayPasuruan").value = 0;
+
+  hitungAnalisisSilang();
+}
+
+hitungAnalisisSilang();
+
 </script>
 </body>
 </html>
