@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
 <title>Monitoring KA Stasiun Bayeman</title>
 
 <style>
@@ -262,10 +262,9 @@ touch-action: none;
     -webkit-overflow-scrolling: touch;
   }
 
-  #sheet {
-    width: max-content !important;
-    zoom: 1 !important;
-  }
+#sheet {
+  width: max-content !important;
+}
 
   .logo-kai {
     width: 65px !important;
@@ -1635,9 +1634,13 @@ window.loadWorkbook = loadWorkbook;
 let ukuranZoom=0.70;
 
 function aturZoom(){
-  document.getElementById("sheet").style.zoom=ukuranZoom;
-  document.getElementById("zoomInfo").textContent=
-    "Zoom "+Math.round(ukuranZoom*100)+"%";
+  const sheet = document.getElementById("sheet");
+
+  sheet.style.setProperty("--zoom-tabel", ukuranZoom);
+  sheet.style.zoom = ukuranZoom;
+
+  document.getElementById("zoomInfo").textContent =
+    "Zoom " + Math.round(ukuranZoom * 100) + "%";
 }
 
 function ubahZoom(nilai){
