@@ -615,6 +615,245 @@ touch-action: none;
   font-size: 11px;
   color: #ffffff;
 }
+  
+/* =====================================
+   PERBAIKAN RESPONSIVE HP
+   STASIUN BAYEMAN
+===================================== */
+
+/* Header menjadi acuan posisi logo BYM */
+header {
+  position: relative;
+}
+
+/* KHUSUS TAMPILAN HP */
+@media screen and (max-width: 600px) {
+
+  html, body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  header {
+    width: 100%;
+    padding: 8px 5px;
+    overflow: hidden;
+  }
+
+  /* BARIS LOGO KAI DAN JUDUL */
+  .header-monitor {
+    display: flex;
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
+    padding: 5px 48px 5px 5px;
+  }
+
+  /* LOGO KAI */
+  .logo-kai {
+    width: 46px !important;
+    max-width: 46px !important;
+    height: 42px !important;
+    flex-shrink: 0;
+    object-fit: contain;
+  }
+
+  /* JUDUL HEADER */
+  .header-judul {
+    position: static !important;
+    transform: none !important;
+    flex: 1;
+    min-width: 0;
+    width: auto !important;
+    padding: 0;
+    text-align: center;
+    align-items: center;
+  }
+
+  .header-judul h1 {
+    font-size: 12px !important;
+    line-height: 1.3;
+    margin: 0;
+    white-space: normal;
+  }
+
+  .header-judul h2 {
+    font-size: 12px !important;
+    line-height: 1.3;
+    margin: 2px 0;
+  }
+
+  #tanggalHari {
+    font-size: 10px !important;
+    line-height: 1.3;
+    margin-top: 3px;
+  }
+
+  /* LOGO BYM - POSISI KHUSUS HP */
+  .logo-bym {
+    position: absolute !important;
+    top: 8px !important;
+    right: 7px !important;
+    width: 42px !important;
+    max-width: 42px !important;
+    height: 42px !important;
+    object-fit: contain !important;
+    z-index: 20;
+  }
+
+  /* PANEL JAM - TETAP MENGGUNAKAN POSISI LAMA */
+  #clockTetap,
+  #clock {
+    font-size: 21px !important;
+    line-height: 1.2;
+  }
+
+  /* TOOLBAR */
+  .toolbar {
+    width: 100%;
+    padding: 7px 5px;
+    gap: 5px;
+    justify-content: center;
+  }
+
+  .toolbar button {
+    font-size: 11px;
+    padding: 7px 8px;
+  }
+
+  /* TOMBOL AUDIO */
+  .announcer-buttons {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+  }
+
+  .announce-btn {
+    width: 100%;
+    min-width: 0;
+    font-size: 10px;
+    padding: 8px 4px;
+    white-space: nowrap;
+  }
+
+  /* PANEL CUACA DAN PETUGAS */
+  .info-panels {
+    width: auto;
+    max-width: 100%;
+    margin: 7px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .weather-panel,
+  .staff-panel {
+    width: 100%;
+    min-width: 0;
+    padding: 10px;
+  }
+
+  .weather-title,
+  .staff-title {
+    font-size: 13px;
+  }
+
+  .weather-details {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  /* INFORMASI PETUGAS */
+  .staff-header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .staff-pejabat {
+    width: 100%;
+    white-space: normal;
+    line-height: 1.5;
+    font-size: 11px;
+    padding: 6px 8px;
+  }
+
+  .staff-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    width: 100%;
+  }
+
+  .staff-item {
+    min-width: 0;
+    padding: 8px 6px;
+  }
+
+  .staff-role {
+    font-size: 10px;
+    line-height: 1.3;
+  }
+
+  .staff-name {
+    font-size: 11px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  .staff-ka-label {
+    font-size: 9px;
+  }
+
+  .staff-ka-number {
+    font-size: 19px;
+  }
+
+  /* TABEL JADWAL KA TETAP BISA DIGESER */
+  .sheet-wrap {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: visible;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  #sheet {
+    width: max-content !important;
+    zoom: 1 !important;
+  }
+}
+
+/* HP LAYAR KECIL */
+@media screen and (max-width: 380px) {
+
+  .header-judul h1 {
+    font-size: 11px !important;
+  }
+
+  .header-judul h2 {
+    font-size: 11px !important;
+  }
+
+  .logo-kai {
+    width: 42px !important;
+    max-width: 42px !important;
+  }
+
+  .logo-bym {
+    width: 38px !important;
+    max-width: 38px !important;
+  }
+
+  .staff-name {
+    font-size: 10px;
+  }
+}
+
 </style>
 <body>
 
