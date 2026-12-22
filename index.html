@@ -1021,7 +1021,129 @@ header {
     font-size: 15px;
   }
 }
+/* =====================================
+   NOTEPAD CATATAN DINAS BAYEMAN
+===================================== */
 
+.btn-catatan {
+  background: linear-gradient(135deg, #2563eb, #1d4ed8) !important;
+  color: white !important;
+  font-weight: 900;
+  border: 1px solid rgba(255,255,255,.25) !important;
+  box-shadow: 0 3px 9px rgba(37,99,235,.25);
+}
+
+.btn-catatan:hover {
+  filter: brightness(1.12);
+}
+
+.catatan-panel {
+  display: none;
+  margin: 12px;
+  padding: 18px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #102d4d, #1c4d78);
+  color: white;
+  box-shadow: 0 6px 20px rgba(0,0,0,.16);
+}
+
+.catatan-panel.terbuka {
+  display: block;
+}
+
+.catatan-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.catatan-judul {
+  font-size: 17px;
+  font-weight: 900;
+}
+
+.catatan-info {
+  font-size: 11px;
+  color: #cbdcf0;
+  margin-top: 5px;
+}
+
+.catatan-editor {
+  width: 100%;
+  min-height: 230px;
+  resize: vertical;
+  padding: 15px;
+  border: 2px solid #bfdbfe;
+  border-radius: 10px;
+  background: #fff;
+  color: #17212b;
+  font-family: Consolas, monospace;
+  font-size: 14px;
+  line-height: 1.8;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.catatan-editor:focus {
+  border-color: #f59e0b;
+}
+
+.catatan-actions {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
+.catatan-actions button {
+  padding: 10px 16px;
+  border: none;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.btn-salin-catatan {
+  background: #16a34a !important;
+  color: white !important;
+}
+
+.btn-tutup-catatan {
+  background: #64748b !important;
+  color: white !important;
+}
+
+.catatan-status {
+  font-size: 11px;
+  color: #bbf7d0;
+  margin-top: 10px;
+}
+
+@media(max-width:600px) {
+  .btn-catatan {
+    width: 100%;
+    font-size: 11px !important;
+    padding: 9px !important;
+  }
+
+  .catatan-panel {
+    margin: 8px;
+    padding: 13px;
+  }
+
+  .catatan-judul {
+    font-size: 14px;
+  }
+
+  .catatan-editor {
+    min-height: 250px;
+    font-size: 12px;
+  }
+}
 </style>
 <body>
 
@@ -1067,6 +1189,9 @@ header {
 
 <button type="button" class="btn-kalkulator" onclick="toggleKalkulator()">
   ⚠ KALKULATOR PERSELINGAN
+</button>
+    <button type="button" class="btn-catatan" onclick="toggleCatatanDinas()">
+  📝 CATATAN DINAS
 </button>
   </div>
 </div>
@@ -1157,7 +1282,59 @@ header {
   </div>
 
 </div>
+<!-- NOTEPAD CATATAN KEJADIAN PENTING & WARTA DINAS -->
+<div class="catatan-panel" id="catatanPanel">
 
+  <div class="catatan-header">
+    <div>
+      <div class="catatan-judul">
+        📝 CATATAN KEJADIAN PENTING & WARTA DINAS
+      </div>
+
+      <div class="catatan-info">
+        STASIUN BAYEMAN • PPK.12 • GAPEKA 2026
+      </div>
+    </div>
+  </div>
+
+  <textarea
+    id="isiCatatanDinas"
+    class="catatan-editor"
+    spellcheck="false"
+    oninput="simpanCatatanDinas()"
+  >PPK.12
+GAPEKA 2026
+
+PO9/161 = JALAN KLB D9/10000, D9/10001
+JOP/161 = JALAN 221F,222F
+JOP/163 = JALAN 277F,278F
+PO9/95  = JALAN D9/10018-D9/10051, BATAL D9/10058-D9/10065 (KPJR)</textarea>
+
+  <div class="catatan-actions">
+
+    <button
+      type="button"
+      class="btn-salin-catatan"
+      onclick="salinCatatanDinas()"
+    >
+      📋 SALIN CATATAN
+    </button>
+
+    <button
+      type="button"
+      class="btn-tutup-catatan"
+      onclick="toggleCatatanDinas()"
+    >
+      TUTUP
+    </button>
+
+  </div>
+
+  <div class="catatan-status" id="statusCatatanDinas">
+    Catatan tersimpan otomatis.
+  </div>
+
+</div>
 
 <!-- PANEL CUACA DAN PEKERJA BERDINAS -->
 <div class="info-panels">
@@ -2359,7 +2536,63 @@ function resetAnalisisSilang() {
 }
 
 hitungAnalisisSilang();
+// =====================================
+// NOTEPAD CATATAN DINAS BAYEMAN
+// =====================================
 
+const KUNCI_CATATAN_DINAS = "catatanDinasBayeman2026";
+
+function toggleCatatanDinas() {
+  const panel = document.getElementById("catatanPanel");
+
+  panel.classList.toggle("terbuka");
+
+  if (panel.classList.contains("terbuka")) {
+    muatCatatanDinas();
+  }
+}
+
+function muatCatatanDinas() {
+  const editor = document.getElementById("isiCatatanDinas");
+  const tersimpan = localStorage.getItem(KUNCI_CATATAN_DINAS);
+
+  if (tersimpan !== null) {
+    editor.value = tersimpan;
+  }
+}
+
+function simpanCatatanDinas() {
+  const editor = document.getElementById("isiCatatanDinas");
+  const status = document.getElementById("statusCatatanDinas");
+
+  localStorage.setItem(KUNCI_CATATAN_DINAS, editor.value);
+
+  status.textContent = "✓ Catatan berhasil disimpan otomatis.";
+}
+
+async function salinCatatanDinas() {
+  const editor = document.getElementById("isiCatatanDinas");
+  const status = document.getElementById("statusCatatanDinas");
+
+  const isi = editor.value;
+
+  try {
+    await navigator.clipboard.writeText(isi);
+    status.textContent = "✓ Catatan berhasil disalin!";
+  } catch (error) {
+    editor.focus();
+    editor.select();
+
+    const berhasil = document.execCommand("copy");
+
+    status.textContent = berhasil
+      ? "✓ Catatan berhasil disalin!"
+      : "Gagal menyalin. Silakan salin secara manual.";
+  }
+}
+
+// Muat catatan yang tersimpan ketika halaman dibuka
+muatCatatanDinas();
 </script>
 </body>
 </html>
