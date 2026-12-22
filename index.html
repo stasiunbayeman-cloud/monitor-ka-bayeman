@@ -2542,14 +2542,17 @@ const KUNCI_CATATAN_DINAS = "catatanDinasBayeman2026";
 
 function toggleCatatanDinas() {
   const panel = document.getElementById("catatanPanel");
+  const status = document.getElementById("statusCatatanDinas");
 
   panel.classList.toggle("terbuka");
+
+  // Hilangkan pesan status setiap kali dibuka atau ditutup
+  status.textContent = "";
 
   if (panel.classList.contains("terbuka")) {
     muatCatatanDinas();
   }
 }
-
 function muatCatatanDinas() {
   const editor = document.getElementById("isiCatatanDinas");
   const tersimpan = localStorage.getItem(KUNCI_CATATAN_DINAS);
