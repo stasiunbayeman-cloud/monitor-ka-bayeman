@@ -1496,43 +1496,132 @@ document.addEventListener("keydown", function(e){
   
 
 
+
 // =======================================
 // PEKERJA YANG SEDANG BERDINAS
-// SUMBER: roster-desember.xlsx
+// ROSTER OTOMATIS BERDASARKAN BULAN
 // =======================================
 
 let rosterWorkbook = null;
 let rosterSheet = null;
+let rosterKeyLoaded = "";
+
+const DAFTAR_ROSTER = {
+  "2026-12": {
+    file: "roster-desember.xlsx",
+    sheet: "Desember 2026"
+  },
+  "2027-01": {
+    file: "roster-januari.xlsx",
+    sheet: "Januari 2027"
+  }
+};
+
+// Menghitung tanggal roster.
+// Pukul 00.00–05.59 masih menggunakan roster hari sebelumnya.
+function tanggalEfektifRoster() {
+
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Asia/Jakarta",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      hourCycle: "h23"
+    }).formatToParts(new Date()).map(p => [p.type, p.value])
+  );
+
+  let tahun = Number(parts.year);
+  let bulan = Number(parts.month);
+  let tanggal = Number(parts.day);
+  const jam = Number(parts.hour);
+
+  if (jam < 6) {
+    const kemarin = new Date(
+      Date.UTC(tahun, bulan - 1, tanggal - 1)
+    );
+
+    tahun = kemarin.getUTCFullYear();
+    bulan = kemarin.getUTCMonth() + 1;
+    tanggal = kemarin.getUTCDate();
+  }
+
+  return {
+    tahun,
+    bulan,
+    tanggal,
+    jam,
+    key: tahun + "-" + String(bulan).padStart(2, "0")
+  };
+}
 
 async function muatRoster() {
+
   const daftar = document.getElementById("staffList");
+  const waktu = tanggalEfektifRoster();
+  const konfigurasi = DAFTAR_ROSTER[waktu.key];
+
+  // Roster untuk bulan tersebut belum tersedia
+  if (!konfigurasi) {
+    rosterWorkbook = null;
+    rosterSheet = null;
+    rosterKeyLoaded = "";
+
+    daftar.innerHTML =
+      '<div class="staff-empty">' +
+      'Roster untuk bulan ini belum tersedia.' +
+      '</div>';
+
+    return;
+  }
+
+  // Jika roster bulan ini sudah dimuat, tidak perlu unduh ulang
+  if (rosterKeyLoaded === waktu.key && rosterSheet) {
+    tampilkanPetugasBerdinas();
+    return;
+  }
 
   try {
+
     daftar.innerHTML =
       '<div class="staff-empty">Memuat data roster...</div>';
 
     const response = await fetch(
-      "roster-desember.xlsx?v=" + Date.now()
+      konfigurasi.file + "?v=" + Date.now()
     );
 
     if (!response.ok) {
-      throw new Error("File roster-desember.xlsx tidak ditemukan.");
+      throw new Error("File " + konfigurasi.file + " tidak ditemukan.");
     }
 
     const buffer = await response.arrayBuffer();
 
-    rosterWorkbook = new ExcelJS.Workbook();
-    await rosterWorkbook.xlsx.load(buffer);
+    const workbookBaru = new ExcelJS.Workbook();
+    await workbookBaru.xlsx.load(buffer);
 
-    rosterSheet = rosterWorkbook.getWorksheet("Desember 2026");
+    const sheetBaru = workbookBaru.getWorksheet(
+      konfigurasi.sheet
+    );
 
-    if (!rosterSheet) {
-      throw new Error("Sheet Desember 2026 tidak ditemukan.");
+    if (!sheetBaru) {
+      throw new Error(
+        "Sheet " + konfigurasi.sheet + " tidak ditemukan."
+      );
     }
+
+    rosterWorkbook = workbookBaru;
+    rosterSheet = sheetBaru;
+    rosterKeyLoaded = waktu.key;
 
     tampilkanPetugasBerdinas();
 
   } catch (error) {
+
+    rosterWorkbook = null;
+    rosterSheet = null;
+    rosterKeyLoaded = "";
+
     daftar.innerHTML =
       '<div class="staff-empty">' +
       'Gagal memuat roster: ' + error.message +
@@ -1541,11 +1630,6 @@ async function muatRoster() {
     console.error("Kesalahan roster:", error);
   }
 }
-
-
-// =======================================
-// TAMPILKAN 3 SHIFT
-// =======================================
 
   // =======================================
 // HITUNG JUMLAH KA PER SHIFT
@@ -1661,14 +1745,13 @@ tanggalEl.textContent =
   tanggal + " " + namaBulan[bulan - 1] +
   " " + tahun;
 
-  if (tahun !== 2026 || bulan !== 12) {
-    daftarEl.innerHTML =
-      '<div class="staff-empty">' +
-      'Roster untuk tanggal ini belum tersedia.' +
-      '</div>';
-    return;
-  }
-
+if (!rosterSheet) {
+  daftarEl.innerHTML =
+    '<div class="staff-empty">' +
+    'Roster untuk tanggal ini belum tersedia.' +
+    '</div>';
+  return;
+}
   // Kolom G = tanggal 1
   const kolomTanggal = 6 + tanggal;
 
@@ -1828,7 +1911,9 @@ daftarEl.innerHTML = html;
 // =======================================
 
 muatRoster();
-setInterval(tampilkanPetugasBerdinas, 60 * 1000);
+
+// Periksa pergantian tanggal dan bulan setiap menit
+setInterval(muatRoster, 60 * 1000);
 
 
 let workbook;
