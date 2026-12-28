@@ -904,15 +904,14 @@ header {
 }
 
 /* HULU PASURUAN DI KIRI */
-.kalkulator-field:nth-child(2) {
+.kalkulator-field:nth-child(1) {
   order: 1;
 }
 
 /* HILIR MALASAN DI KANAN */
-.kalkulator-field:nth-child(1) {
+.kalkulator-field:nth-child(2) {
   order: 2;
 }
-
 
 .kalkulator-field {
   background: rgba(255,255,255,.09);
@@ -2173,9 +2172,9 @@ async function loadWorkbook(){
     if(!activeSheet){
       throw new Error("Sheet DAFTAR WAKTU GAPEKA 2026 tidak ditemukan.");
     }
-
 renderSheet(activeSheet);
 updateAlerts(activeSheet);
+siapkanKalkulatorPersilangan(activeSheet);
 pasLayar();
 tampilkanPetugasBerdinas();
     status.textContent="Jadwal aktif: "+activeSheet.name;
@@ -2678,75 +2677,551 @@ muatCuaca();
 // Perbarui setiap 1 menit
 setInterval(muatCuaca, 1 * 60 * 1000);
 
-  
-// =====================================
-// KALKULATOR PERSILANGAN STASIUN BAYEMAN
-// =====================================
+// =============================================
+// KALKULATOR ANALISIS PERSILANGAN BAYEMAN
+// MENGGUNAKAN DATA GAPEKA DARI EXCEL
+// =============================================
 
-function toggleKalkulator() {
-  const panel = document.getElementById("kalkulatorPanel");
-  panel.classList.toggle("terbuka");
+let dataKalkulatorSilang = [];
+
+// ---------------------------------------------
+// MEMBACA DATA GAPEKA
+// ---------------------------------------------
+
+function siapkanKalkulatorPersilangan(sheet) {
+
+  if (!sheet) return;
+
+  dataKalkulatorSilang = [];
+
+  const selectPasuruan =
+    document.getElementById("kaPasuruan");
+
+  const selectMalasan =
+    document.getElementById("kaMalasan");
+
+  if (!selectPasuruan || !selectMalasan) return;
+
+  selectPasuruan.innerHTML =
+    '<option value="">PILIH KA</option>';
+
+  selectMalasan.innerHTML =
+    '<option value="">PILIH KA</option>';
+
+  let barisHeader = 0;
+
+  // Cari baris kepala tabel
+  sheet.eachRow((row, nomorBaris) => {
+
+    for (let c = 1; c <= row.cellCount; c++) {
+
+      const teks = String(row.getCell(c).text || "")
+        .trim()
+        .toUpperCase();
+
+      if (teks === "NOMOR KA") {
+        barisHeader = nomorBaris;
+        break;
+      }
+    }
+
+  });
+
+  if (!barisHeader) {
+    console.warn("Header NOMOR KA tidak ditemukan.");
+    return;
+  }
+
+  // Membaca seluruh KA di bawah header
+  for (let i = barisHeader + 1; i <= sheet.rowCount; i++) {
+
+    const row = sheet.getRow(i);
+
+    const nomorKA = String(row.getCell(2).text || "").trim();
+    const namaKA = String(row.getCell(3).text || "").trim();
+
+    if (!nomorKA || !namaKA) continue;
+
+    // Kolom GAPEKA:
+    // E = Pasuruan DAT
+    // F = Pasuruan BRK
+    // L = Bayeman DAT
+    // M = Bayeman BRK
+    // S = Malasan DAT
+    // T = Malasan BRK
+
+    const pasuruanDAT = waktuKeMenit(row.getCell(5));
+    const pasuruanBRK = waktuKeMenit(row.getCell(6));
+
+    const bayemanDAT = waktuKeMenit(row.getCell(12));
+    const bayemanBRK = waktuKeMenit(row.getCell(13));
+
+    const malasanDAT = waktuKeMenit(row.getCell(19));
+    const malasanBRK = waktuKeMenit(row.getCell(20));
+
+    const data = {
+
+      baris: i,
+      nomor: nomorKA,
+      nama: namaKA,
+
+      pasuruanDAT,
+      pasuruanBRK,
+
+      bayemanDAT,
+      bayemanBRK,
+
+      malasanDAT,
+      malasanBRK
+
+    };
+
+    dataKalkulatorSilang.push(data);
+
+    const labelKA =
+      "KA " + nomorKA + " - " + namaKA;
+
+    // Pilihan arah Hulu
+    if (
+      (pasuruanBRK !== null || pasuruanDAT !== null) &&
+      bayemanDAT !== null
+    ) {
+
+      const option = document.createElement("option");
+
+      option.value = i;
+      option.textContent = labelKA;
+
+      selectPasuruan.appendChild(option);
+    }
+
+    // Pilihan arah Hilir
+    if (
+      (malasanBRK !== null || malasanDAT !== null) &&
+      bayemanDAT !== null
+    ) {
+
+      const option = document.createElement("option");
+
+      option.value = i;
+      option.textContent = labelKA;
+
+      selectMalasan.appendChild(option);
+    }
+
+  }
+
+  hitungAnalisisSilang();
+
 }
 
-function hitungAnalisisSilang() {
 
-  const malasan = Math.max(
-    0,
-    Number(document.getElementById("delayMalasan").value) || 0
+// ---------------------------------------------
+// KONVERSI MENIT KE JAM
+// ---------------------------------------------
+
+function menitKeJamKalkulator(menit) {
+
+  if (menit === null || menit === undefined) {
+    return "--:--";
+  }
+
+  menit = ((menit % 1440) + 1440) % 1440;
+
+  const jam = Math.floor(menit / 60);
+  const menitSisa = menit % 60;
+
+  return (
+    String(jam).padStart(2, "0") +
+    ":" +
+    String(menitSisa).padStart(2, "0")
   );
+}
 
-  const pasuruan = Math.max(
-    0,
-    Number(document.getElementById("delayPasuruan").value) || 0
-  );
 
-  const selisih = Math.abs(malasan - pasuruan);
+// ---------------------------------------------
+// MEMBACA INPUT JAM AKTUAL
+// ---------------------------------------------
 
-  document.getElementById("hasilSelisih").textContent =
-    selisih + " MENIT";
+function jamInputKeMenit(nilai) {
 
-  const status = document.getElementById("hasilStatus");
-  const keterangan = document.getElementById("hasilKeterangan");
+  if (!nilai || !/^\d{2}:\d{2}$/.test(nilai)) {
+    return null;
+  }
 
-  if (malasan === 0 && pasuruan === 0) {
+  const bagian = nilai.split(":");
 
-    status.textContent = "Kedua arah tepat waktu";
-    keterangan.textContent =
-      "Belum ada keterlambatan yang dimasukkan.";
+  return Number(bagian[0]) * 60 + Number(bagian[1]);
+}
 
-  } else if (malasan === pasuruan) {
 
-    status.textContent = "Keterlambatan kedua arah seimbang";
-    keterangan.textContent =
-      "Kedua arah memiliki keterlambatan sama. " +
-      "Perlu pemeriksaan jadwal persilangan.";
+// ---------------------------------------------
+// SELISIH WAKTU MELINTAS
+// ---------------------------------------------
 
-  } else if (malasan > pasuruan) {
+function selisihWaktuKalkulator(a, b) {
 
-    status.textContent = "Arah Malasan lebih terlambat";
-    keterangan.textContent =
-      "Keterlambatan arah hilir lebih besar " +
-      "dibandingkan arah hulu.";
+  let selisih = b - a;
+
+  while (selisih > 720) selisih -= 1440;
+  while (selisih < -720) selisih += 1440;
+
+  return selisih;
+}
+
+
+// ---------------------------------------------
+// MENGAMBIL DATA KA TERPILIH
+// ---------------------------------------------
+
+function cariDataKA(baris) {
+
+  return dataKalkulatorSilang.find(
+    item => item.baris === Number(baris)
+  ) || null;
+
+}
+
+
+// ---------------------------------------------
+// MENGHITUNG PERKIRAAN TIBA DI BAYEMAN
+// ---------------------------------------------
+
+function hitungPerkiraanBayeman(data, arah, aktual) {
+
+  if (!data || aktual === null) return null;
+
+  let jadwalAsal = null;
+
+  if (arah === "PASURUAN") {
+
+    // Utamakan waktu berangkat Pasuruan
+    jadwalAsal =
+      data.pasuruanBRK !== null
+        ? data.pasuruanBRK
+        : data.pasuruanDAT;
 
   } else {
 
-    status.textContent = "Arah Pasuruan lebih terlambat";
-    keterangan.textContent =
-      "Keterlambatan arah hulu lebih besar " +
-      "dibandingkan arah hilir.";
+    // Utamakan waktu berangkat Malasan
+    jadwalAsal =
+      data.malasanBRK !== null
+        ? data.malasanBRK
+        : data.malasanDAT;
 
   }
+
+  if (
+    jadwalAsal === null ||
+    data.bayemanDAT === null
+  ) {
+    return null;
+  }
+
+  // Waktu tempuh menurut GAPEKA
+  const waktuTempuh = selisihWaktuKalkulator(
+    jadwalAsal,
+    data.bayemanDAT
+  );
+
+  // Waktu aktual + waktu tempuh GAPEKA
+  return (
+    (aktual + waktuTempuh + 1440) % 1440
+  );
+
 }
+
+
+// ---------------------------------------------
+// MENCARI KA TERDEKAT DI BAYEMAN
+// ---------------------------------------------
+
+function cariPotensiBenturan(dataTerpilih, perkiraan) {
+
+  if (!dataTerpilih || perkiraan === null) {
+    return null;
+  }
+
+  let terdekat = null;
+
+  dataKalkulatorSilang.forEach(ka => {
+
+    // Abaikan KA yang sedang dianalisis
+    if (ka.baris === dataTerpilih.baris) return;
+
+    const daftarWaktu = [
+      {
+        jenis: "DAT",
+        waktu: ka.bayemanDAT
+      },
+      {
+        jenis: "BRK",
+        waktu: ka.bayemanBRK
+      }
+    ];
+
+    daftarWaktu.forEach(item => {
+
+      if (item.waktu === null) return;
+
+      const jarak = Math.abs(
+        selisihWaktuKalkulator(perkiraan, item.waktu)
+      );
+
+      if (!terdekat || jarak < terdekat.jarak) {
+
+        terdekat = {
+
+          nomor: ka.nomor,
+          nama: ka.nama,
+          jenis: item.jenis,
+          waktu: item.waktu,
+          jarak
+
+        };
+
+      }
+
+    });
+
+  });
+
+  return terdekat;
+
+}
+
+
+// ---------------------------------------------
+// PROSES ANALISIS PERSILANGAN
+// ---------------------------------------------
+
+function hitungAnalisisSilang() {
+
+  const pilihanPasuruan =
+    document.getElementById("kaPasuruan");
+
+  const pilihanMalasan =
+    document.getElementById("kaMalasan");
+
+  const inputPasuruan =
+    document.getElementById("aktualPasuruan");
+
+  const inputMalasan =
+    document.getElementById("aktualMalasan");
+
+  const hasilPasuruan =
+    document.getElementById("hasilPasuruan");
+
+  const hasilMalasan =
+    document.getElementById("hasilMalasan");
+
+  const hasilSelisih =
+    document.getElementById("hasilSelisih");
+
+  const hasilStatus =
+    document.getElementById("hasilStatus");
+
+  const hasilKeterangan =
+    document.getElementById("hasilKeterangan");
+
+  if (!pilihanPasuruan || !pilihanMalasan) return;
+
+  const kaPasuruan = cariDataKA(pilihanPasuruan.value);
+  const kaMalasan = cariDataKA(pilihanMalasan.value);
+
+  const aktualPasuruan =
+    jamInputKeMenit(inputPasuruan.value);
+
+  const aktualMalasan =
+    jamInputKeMenit(inputMalasan.value);
+
+  const perkiraanPasuruan =
+    hitungPerkiraanBayeman(
+      kaPasuruan,
+      "PASURUAN",
+      aktualPasuruan
+    );
+
+  const perkiraanMalasan =
+    hitungPerkiraanBayeman(
+      kaMalasan,
+      "MALASAN",
+      aktualMalasan
+    );
+
+
+  // HASIL ARAH HULU
+  if (perkiraanPasuruan !== null) {
+
+    hasilPasuruan.textContent =
+      "HULU — KA " + kaPasuruan.nomor +
+      " (" + kaPasuruan.nama + ")" +
+      " | Perkiraan tiba: " +
+      menitKeJamKalkulator(perkiraanPasuruan);
+
+  } else {
+
+    hasilPasuruan.textContent =
+      "HULU: pilih KA dan masukkan jam aktual Pasuruan.";
+
+  }
+
+
+  // HASIL ARAH HILIR
+  if (perkiraanMalasan !== null) {
+
+    hasilMalasan.textContent =
+      "HILIR — KA " + kaMalasan.nomor +
+      " (" + kaMalasan.nama + ")" +
+      " | Perkiraan tiba: " +
+      menitKeJamKalkulator(perkiraanMalasan);
+
+  } else {
+
+    hasilMalasan.textContent =
+      "HILIR: pilih KA dan masukkan jam aktual Malasan.";
+
+  }
+
+
+  // BELUM LENGKAP
+  if (
+    perkiraanPasuruan === null ||
+    perkiraanMalasan === null
+  ) {
+
+    hasilSelisih.textContent = "—";
+
+    hasilStatus.textContent =
+      "Menunggu data kedua arah";
+
+    hasilKeterangan.textContent =
+      "Lengkapi pilihan KA dan jam aktual untuk kedua arah.";
+
+    return;
+  }
+
+
+  // SELISIH PERKIRAAN KEDATANGAN
+  const selisih = Math.abs(
+    selisihWaktuKalkulator(
+      perkiraanPasuruan,
+      perkiraanMalasan
+    )
+  );
+
+  hasilSelisih.textContent =
+    selisih + " MENIT";
+
+
+  // CARI KA TERDEKAT DI JADWAL BAYEMAN
+  const benturanHulu = cariPotensiBenturan(
+    kaPasuruan,
+    perkiraanPasuruan
+  );
+
+  const benturanHilir = cariPotensiBenturan(
+    kaMalasan,
+    perkiraanMalasan
+  );
+
+
+  let keterangan = "";
+
+  if (benturanHulu) {
+
+    keterangan +=
+      "KA " + kaPasuruan.nomor +
+      " paling dekat dengan jadwal KA " +
+      benturanHulu.nomor +
+      " (" + benturanHulu.nama + ") " +
+      benturanHulu.jenis +
+      " Bayeman pukul " +
+      menitKeJamKalkulator(benturanHulu.waktu) +
+      ", selisih " + benturanHulu.jarak +
+      " menit. ";
+
+  }
+
+  if (benturanHilir) {
+
+    keterangan +=
+      "KA " + kaMalasan.nomor +
+      " paling dekat dengan jadwal KA " +
+      benturanHilir.nomor +
+      " (" + benturanHilir.nama + ") " +
+      benturanHilir.jenis +
+      " Bayeman pukul " +
+      menitKeJamKalkulator(benturanHilir.waktu) +
+      ", selisih " + benturanHilir.jarak +
+      " menit. ";
+
+  }
+
+
+  // STATUS PERKIRAAN
+  if (selisih <= 10) {
+
+    hasilStatus.textContent =
+      "KEDATANGAN KEDUA ARAH BERDEKATAN";
+
+  } else {
+
+    hasilStatus.textContent =
+      "KEDATANGAN KEDUA ARAH BERJARAK " +
+      selisih + " MENIT";
+
+  }
+
+
+  // PERINGATAN JADWAL TERDEKAT
+  const adaBenturanDekat =
+    (benturanHulu && benturanHulu.jarak <= 10) ||
+    (benturanHilir && benturanHilir.jarak <= 10);
+
+  if (adaBenturanDekat) {
+
+    hasilStatus.textContent +=
+      " — PERLU PEMERIKSAAN";
+
+  }
+
+  hasilKeterangan.textContent =
+    keterangan ||
+    "Tidak ditemukan jadwal KA lain yang dapat dibandingkan.";
+
+}
+
+
+// ---------------------------------------------
+// RESET KALKULATOR
+// ---------------------------------------------
 
 function resetAnalisisSilang() {
 
-  document.getElementById("delayMalasan").value = 0;
-  document.getElementById("delayPasuruan").value = 0;
+  document.getElementById("kaPasuruan").value = "";
+  document.getElementById("kaMalasan").value = "";
+
+  document.getElementById("aktualPasuruan").value = "";
+  document.getElementById("aktualMalasan").value = "";
 
   hitungAnalisisSilang();
+
 }
 
-hitungAnalisisSilang();
+
+// ---------------------------------------------
+// BUKA / TUTUP PANEL
+// ---------------------------------------------
+
+function toggleKalkulator() {
+
+  const panel =
+    document.getElementById("kalkulatorPanel");
+
+  panel.classList.toggle("terbuka");
+
+}
 // =====================================
 // NOTEPAD CATATAN DINAS BAYEMAN
 // =====================================
