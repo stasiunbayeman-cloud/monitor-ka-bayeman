@@ -2739,40 +2739,30 @@ let dataKalkulatorSilang = [];
 // MEMBACA DATA GAPEKA
 // ---------------------------------------------
 
+
 function siapkanKalkulatorPersilangan(sheet) {
 
   if (!sheet) return;
 
   dataKalkulatorSilang = [];
 
-  const selectPasuruan =
-    document.getElementById("kaPasuruan");
-
-  const selectMalasan =
-    document.getElementById("kaMalasan");
+  const selectPasuruan = document.getElementById("kaPasuruan");
+  const selectMalasan = document.getElementById("kaMalasan");
 
   if (!selectPasuruan || !selectMalasan) return;
 
-  selectPasuruan.innerHTML =
-    '<option value="">PILIH KA</option>';
-
-  selectMalasan.innerHTML =
-    '<option value="">PILIH KA</option>';
-
-  // Header GAPEKA menggunakan dua baris.
-  // Baris 6 = nama stasiun.
-  // Baris 7 = DAT dan BRK.
+  selectPasuruan.innerHTML = '<option value="">PILIH KA</option>';
+  selectMalasan.innerHTML = '<option value="">PILIH KA</option>';
 
   let barisHeader = 0;
 
+  // Mencari baris subheader DAT/BRK
   for (let r = 1; r <= sheet.rowCount; r++) {
 
     const row = sheet.getRow(r);
 
     const nilai = kolom =>
-      String(row.getCell(kolom).value ?? "")
-        .trim()
-        .toUpperCase();
+      String(row.getCell(kolom).value ?? "").trim().toUpperCase();
 
     if (
       nilai(2) === "NOMOR KA" &&
@@ -2796,23 +2786,13 @@ function siapkanKalkulatorPersilangan(sheet) {
 
   console.log("Header kalkulator ditemukan pada baris:", barisHeader);
 
-  // Membaca seluruh data KA setelah header
-
-  for (
-    let i = barisHeader + 1;
-    i <= sheet.rowCount;
-    i++
-  ) {
+  // Membaca data KA
+  for (let i = barisHeader + 1; i <= sheet.rowCount; i++) {
 
     const row = sheet.getRow(i);
 
-    const nomorKA = String(
-      cellText(row.getCell(2)) || ""
-    ).trim();
-
-    const namaKA = String(
-      cellText(row.getCell(3)) || ""
-    ).trim();
+    const nomorKA = String(cellText(row.getCell(2)) || "").trim();
+    const namaKA = String(cellText(row.getCell(3)) || "").trim();
 
     if (!nomorKA || !namaKA) continue;
 
@@ -2825,29 +2805,21 @@ function siapkanKalkulatorPersilangan(sheet) {
     const malasanDAT = waktuKeMenit(row.getCell(19));
     const malasanBRK = waktuKeMenit(row.getCell(20));
 
-    const data = {
+    dataKalkulatorSilang.push({
       baris: i,
       nomor: nomorKA,
       nama: namaKA,
-
       pasuruanDAT,
       pasuruanBRK,
-
       bayemanDAT,
       bayemanBRK,
-
       malasanDAT,
       malasanBRK
-    };
-
-    dataKalkulatorSilang.push(data);
+    });
 
     const labelKA = "KA " + nomorKA + " - " + namaKA;
 
-
-
-
-    // KA arah HULU dari Pasuruan
+    // KA arah HULU
     if (
       (pasuruanDAT !== null || pasuruanBRK !== null) &&
       (bayemanDAT !== null || bayemanBRK !== null)
@@ -2858,7 +2830,7 @@ function siapkanKalkulatorPersilangan(sheet) {
       selectPasuruan.appendChild(option);
     }
 
-    // KA arah HILIR dari Malasan
+    // KA arah HILIR
     if (
       (malasanDAT !== null || malasanBRK !== null) &&
       (bayemanDAT !== null || bayemanBRK !== null)
@@ -2866,30 +2838,13 @@ function siapkanKalkulatorPersilangan(sheet) {
       const option = document.createElement("option");
       option.value = i;
       option.textContent = labelKA;
-   
       selectMalasan.appendChild(option);
     }
+  }
 
-  } // PENUTUP FOR
-
-  console.log(
-    "Data KA berhasil dimuat:",
-    dataKalkulatorSilang.length
-  );
-
-    "Data KA berhasil dimuat:",
-    dataKalkulatorSilang.length
-  );
-
-  console.log(
-    "Pilihan KA Hulu:",
-    selectPasuruan.options.length - 1
-  );
-
-  console.log(
-    "Pilihan KA Hilir:",
-    selectMalasan.options.length - 1
-  );
+  console.log("Data KA berhasil dimuat:", dataKalkulatorSilang.length);
+  console.log("Pilihan KA Hulu:", selectPasuruan.options.length - 1);
+  console.log("Pilihan KA Hilir:", selectMalasan.options.length - 1);
 
   hitungAnalisisSilang();
 }
