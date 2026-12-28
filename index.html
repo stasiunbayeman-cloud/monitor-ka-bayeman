@@ -895,12 +895,24 @@ header {
   margin-top: 5px;
 }
 
+
 .kalkulator-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0,1fr));
   gap: 12px;
   margin-top: 18px;
 }
+
+/* HULU PASURUAN DI KIRI */
+.kalkulator-field:nth-child(2) {
+  order: 1;
+}
+
+/* HILIR MALASAN DI KANAN */
+.kalkulator-field:nth-child(1) {
+  order: 2;
+}
+
 
 .kalkulator-field {
   background: rgba(255,255,255,.09);
