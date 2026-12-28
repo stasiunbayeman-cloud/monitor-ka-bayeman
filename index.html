@@ -2247,27 +2247,47 @@ function pasLayar(){
 
 aturZoom();
 
+
 /* Mengubah waktu Excel menjadi jumlah menit sejak tengah malam */
-function waktuKeMenit(cell){
-  const v=cell.value;
+function waktuKeMenit(cell) {
 
-  if(v instanceof Date){
-    return v.getUTCHours()*60+v.getUTCMinutes();
+  if (!cell) return null;
+
+  const v = cell.value;
+
+  // PENTING: jangan membaca .text jika sel kosong
+  if (v === null || v === undefined || v === "") {
+    return null;
   }
 
-  if(typeof v==="number"){
-    return Math.round((v%1)*1440)%1440;
+  if (v instanceof Date) {
+    return v.getUTCHours() * 60 + v.getUTCMinutes();
   }
 
-  const t=cell.text||String(v||"");
-  const cocok=t.match(/(\d{1,2}):(\d{2})/);
+  if (typeof v === "number") {
+    return Math.round((v % 1) * 1440) % 1440;
+  }
 
-  if(cocok){
-    return Number(cocok[1])*60+Number(cocok[2]);
+  let nilai = v;
+
+  if (typeof v === "object" && v.result !== undefined) {
+    nilai = v.result;
+  }
+
+  if (typeof nilai === "number") {
+    return Math.round((nilai % 1) * 1440) % 1440;
+  }
+
+  const t = String(cellText(cell) || "");
+  const cocok = t.match(/(\d{1,2}):(\d{2})/);
+
+  if (cocok) {
+    return Number(cocok[1]) * 60 + Number(cocok[2]);
   }
 
   return null;
 }
+
 // MEMBACA INFORMASI PERSILANGAN / MENYUSUL / DISUSUL
 function tampilkanInformasiKA(barisAktif){
 
@@ -2739,47 +2759,62 @@ function siapkanKalkulatorPersilangan(sheet) {
   selectMalasan.innerHTML =
     '<option value="">PILIH KA</option>';
 
+  // Header GAPEKA menggunakan dua baris.
+  // Baris 6 = nama stasiun.
+  // Baris 7 = DAT dan BRK.
+
   let barisHeader = 0;
 
-  // Cari baris kepala tabel
-  sheet.eachRow((row, nomorBaris) => {
+  for (let r = 1; r <= sheet.rowCount; r++) {
 
-    for (let c = 1; c <= row.cellCount; c++) {
+    const row = sheet.getRow(r);
 
-      const teks = String(row.getCell(c).text || "")
+    const nilai = kolom =>
+      String(row.getCell(kolom).value ?? "")
         .trim()
         .toUpperCase();
 
-      if (teks === "NOMOR KA") {
-        barisHeader = nomorBaris;
-        break;
-      }
+    if (
+      nilai(2) === "NOMOR KA" &&
+      nilai(3) === "NAMA KA" &&
+      nilai(5) === "DAT" &&
+      nilai(6) === "BRK" &&
+      nilai(12) === "DAT" &&
+      nilai(13) === "BRK" &&
+      nilai(19) === "DAT" &&
+      nilai(20) === "BRK"
+    ) {
+      barisHeader = r;
+      break;
     }
-
-  });
+  }
 
   if (!barisHeader) {
-    console.warn("Header NOMOR KA tidak ditemukan.");
+    console.warn("Header DAT/BRK GAPEKA tidak ditemukan.");
     return;
   }
 
-  // Membaca seluruh KA di bawah header
-  for (let i = barisHeader + 1; i <= sheet.rowCount; i++) {
+  console.log("Header kalkulator ditemukan pada baris:", barisHeader);
+
+  // Membaca seluruh data KA setelah header
+
+  for (
+    let i = barisHeader + 1;
+    i <= sheet.rowCount;
+    i++
+  ) {
 
     const row = sheet.getRow(i);
 
-    const nomorKA = String(row.getCell(2).text || "").trim();
-    const namaKA = String(row.getCell(3).text || "").trim();
+    const nomorKA = String(
+      cellText(row.getCell(2)) || ""
+    ).trim();
+
+    const namaKA = String(
+      cellText(row.getCell(3)) || ""
+    ).trim();
 
     if (!nomorKA || !namaKA) continue;
-
-    // Kolom GAPEKA:
-    // E = Pasuruan DAT
-    // F = Pasuruan BRK
-    // L = Bayeman DAT
-    // M = Bayeman BRK
-    // S = Malasan DAT
-    // T = Malasan BRK
 
     const pasuruanDAT = waktuKeMenit(row.getCell(5));
     const pasuruanBRK = waktuKeMenit(row.getCell(6));
@@ -2791,7 +2826,6 @@ function siapkanKalkulatorPersilangan(sheet) {
     const malasanBRK = waktuKeMenit(row.getCell(20));
 
     const data = {
-
       baris: i,
       nomor: nomorKA,
       nama: namaKA,
@@ -2804,15 +2838,14 @@ function siapkanKalkulatorPersilangan(sheet) {
 
       malasanDAT,
       malasanBRK
-
     };
 
     dataKalkulatorSilang.push(data);
 
-    const labelKA =
-      "KA " + nomorKA + " - " + namaKA;
+    const labelKA = "KA " + nomorKA + " - " + namaKA;
 
-    // Pilihan arah Hulu
+    // KA arah HULU dari Pasuruan
+
     if (
       (pasuruanBRK !== null || pasuruanDAT !== null) &&
       bayemanDAT !== null
@@ -2826,7 +2859,8 @@ function siapkanKalkulatorPersilangan(sheet) {
       selectPasuruan.appendChild(option);
     }
 
-    // Pilihan arah Hilir
+    // KA arah HILIR dari Malasan
+
     if (
       (malasanBRK !== null || malasanDAT !== null) &&
       bayemanDAT !== null
@@ -2839,13 +2873,25 @@ function siapkanKalkulatorPersilangan(sheet) {
 
       selectMalasan.appendChild(option);
     }
-
   }
 
+  console.log(
+    "Data KA berhasil dimuat:",
+    dataKalkulatorSilang.length
+  );
+
+  console.log(
+    "Pilihan KA Hulu:",
+    selectPasuruan.options.length - 1
+  );
+
+  console.log(
+    "Pilihan KA Hilir:",
+    selectMalasan.options.length - 1
+  );
+
   hitungAnalisisSilang();
-
 }
-
 
 // ---------------------------------------------
 // KONVERSI MENIT KE JAM
