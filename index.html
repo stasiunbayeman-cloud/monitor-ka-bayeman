@@ -2844,36 +2844,30 @@ function siapkanKalkulatorPersilangan(sheet) {
 
     const labelKA = "KA " + nomorKA + " - " + namaKA;
 
+
+
+
     // KA arah HULU dari Pasuruan
-
     if (
-      (pasuruanBRK !== null || pasuruanDAT !== null) &&
-      bayemanDAT !== null
+      (pasuruanDAT !== null || pasuruanBRK !== null) &&
+      (bayemanDAT !== null || bayemanBRK !== null)
     ) {
-
       const option = document.createElement("option");
-
       option.value = i;
       option.textContent = labelKA;
-
       selectPasuruan.appendChild(option);
     }
 
     // KA arah HILIR dari Malasan
-
     if (
-      (malasanBRK !== null || malasanDAT !== null) &&
-      bayemanDAT !== null
+      (malasanDAT !== null || malasanBRK !== null) &&
+      (bayemanDAT !== null || bayemanBRK !== null)
     ) {
-
       const option = document.createElement("option");
-
       option.value = i;
       option.textContent = labelKA;
-
       selectMalasan.appendChild(option);
     }
-  }
 
   console.log(
     "Data KA berhasil dimuat:",
