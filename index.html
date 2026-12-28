@@ -2920,15 +2920,16 @@ function cariDataKA(baris) {
 // MENGHITUNG PERKIRAAN TIBA DI BAYEMAN
 // ---------------------------------------------
 
+
 function hitungPerkiraanBayeman(data, arah, aktual) {
 
   if (!data || aktual === null) return null;
 
   let jadwalAsal = null;
+  let jadwalBayeman = null;
 
   if (arah === "PASURUAN") {
 
-    // Utamakan waktu berangkat Pasuruan
     jadwalAsal =
       data.pasuruanBRK !== null
         ? data.pasuruanBRK
@@ -2936,7 +2937,6 @@ function hitungPerkiraanBayeman(data, arah, aktual) {
 
   } else {
 
-    // Utamakan waktu berangkat Malasan
     jadwalAsal =
       data.malasanBRK !== null
         ? data.malasanBRK
@@ -2944,24 +2944,22 @@ function hitungPerkiraanBayeman(data, arah, aktual) {
 
   }
 
-  if (
-    jadwalAsal === null ||
-    data.bayemanDAT === null
-  ) {
+  // Gunakan jadwal Bayeman yang tersedia
+  jadwalBayeman =
+    data.bayemanDAT !== null
+      ? data.bayemanDAT
+      : data.bayemanBRK;
+
+  if (jadwalAsal === null || jadwalBayeman === null) {
     return null;
   }
 
-  // Waktu tempuh menurut GAPEKA
   const waktuTempuh = selisihWaktuKalkulator(
     jadwalAsal,
-    data.bayemanDAT
+    jadwalBayeman
   );
 
-  // Waktu aktual + waktu tempuh GAPEKA
-  return (
-    (aktual + waktuTempuh + 1440) % 1440
-  );
-
+  return (aktual + waktuTempuh + 1440) % 1440;
 }
 
 
