@@ -1222,57 +1222,81 @@ header {
     • STASIUN BAYEMAN
   </div>
 
-  <div class="kalkulator-grid">
+<div class="kalkulator-grid">
 
-    <div class="kalkulator-field">
-      <label>ARAH HILIR — MALASAN</label>
-      <input
-        type="number"
-        id="delayMalasan"
-        min="0"
-        step="1"
-        value="0"
-        oninput="hitungAnalisisSilang()"
-        placeholder="0"
-      >
-      <small>Keterlambatan dalam menit</small>
-    </div>
+  <!-- ARAH HULU -->
+  <div class="kalkulator-field">
+    <label>ARAH HULU — PASURUAN</label>
 
-    <div class="kalkulator-field">
-      <label>ARAH HULU — PASURUAN</label>
-      <input
-        type="number"
-        id="delayPasuruan"
-        min="0"
-        step="1"
-        value="0"
-        oninput="hitungAnalisisSilang()"
-        placeholder="0"
-      >
-      <small>Keterlambatan dalam menit</small>
-    </div>
+    <select id="kaPasuruan"
+      onchange="hitungAnalisisSilang()">
+      <option value="">PILIH KA</option>
+    </select>
 
+    <input
+      type="time"
+      id="aktualPasuruan"
+      oninput="hitungAnalisisSilang()"
+    >
+
+    <small>
+      Pilih KA dan masukkan jam aktual saat melintas Pasuruan.
+    </small>
   </div>
 
-  <div class="kalkulator-result">
+  <!-- ARAH HILIR -->
+  <div class="kalkulator-field">
+    <label>ARAH HILIR — MALASAN</label>
 
-    <div class="kalkulator-result-label">
-      SELISIH KETERLAMBATAN
-    </div>
+    <select id="kaMalasan"
+      onchange="hitungAnalisisSilang()">
+      <option value="">PILIH KA</option>
+    </select>
 
-    <div class="kalkulator-result-number" id="hasilSelisih">
-      0 MENIT
-    </div>
+    <input
+      type="time"
+      id="aktualMalasan"
+      oninput="hitungAnalisisSilang()"
+    >
 
-    <div class="kalkulator-result-status" id="hasilStatus">
-      Kedua arah tepat waktu
-    </div>
-
-    <div class="kalkulator-result-desc" id="hasilKeterangan">
-      Masukkan keterlambatan kedua arah untuk memulai analisis.
-    </div>
-
+    <small>
+      Pilih KA dan masukkan jam aktual saat melintas Malasan.
+    </small>
   </div>
+
+</div>
+
+<div class="kalkulator-result">
+
+  <div class="kalkulator-result-label">
+    PERKIRAAN KEDATANGAN DI STASIUN BAYEMAN
+  </div>
+
+  <div class="kalkulator-result-desc" id="hasilPasuruan">
+    Arah Hulu: belum dihitung.
+  </div>
+
+  <div class="kalkulator-result-desc" id="hasilMalasan">
+    Arah Hilir: belum dihitung.
+  </div>
+
+  <div class="kalkulator-result-label" style="margin-top:15px">
+    SELISIH PERKIRAAN KEDATANGAN
+  </div>
+
+  <div class="kalkulator-result-number" id="hasilSelisih">
+    —
+  </div>
+
+  <div class="kalkulator-result-status" id="hasilStatus">
+    Menunggu data waktu aktual
+  </div>
+
+  <div class="kalkulator-result-desc" id="hasilKeterangan">
+    Pilih KA dan masukkan waktu aktual pada kedua arah.
+  </div>
+
+</div>
 
   <div class="kalkulator-warning">
     <strong>⚠ PERHATIAN PPKA BAYEMAN</strong><br>
