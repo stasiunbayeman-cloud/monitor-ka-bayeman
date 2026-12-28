@@ -1156,6 +1156,27 @@ header {
     font-size: 12px;
   }
 }
+  .kalkulator-hitung-area {
+  display: flex;
+  justify-content: center;
+  margin: 18px 0;
+}
+
+.kalkulator-hitung {
+  background: #176b45;
+  color: white;
+  border: none;
+  border-radius: 7px;
+  padding: 12px 28px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  min-width: 190px;
+}
+
+.kalkulator-hitung:hover {
+  background: #21865a;
+}
 </style>
 <body>
 
@@ -1263,6 +1284,16 @@ header {
     </small>
   </div>
 
+</div>
+
+<!-- TOMBOL HITUNG ANALISIS -->
+<div class="kalkulator-hitung-area">
+  <button
+    type="button"
+    class="kalkulator-hitung"
+    onclick="hitungAnalisisSilang()">
+    ▶ HITUNG ANALISIS
+  </button>
 </div>
 
 <div class="kalkulator-result">
