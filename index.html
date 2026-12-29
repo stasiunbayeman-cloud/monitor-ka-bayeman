@@ -2531,11 +2531,77 @@ setInterval(tampilkanTanggal, 60000);
 // WILAYAH DESA BAYEMAN, KECAMATAN TONGAS
 // =====================================
 
+// =====================================
+// CUACA STASIUN BAYEMAN
+// OPEN-METEO - KOORDINAT STASIUN
+// =====================================
+
 const WEATHER_URL =
-  "https://api.bmkg.go.id/publik/prakiraan-cuaca?adm4=35.13.23.2003";
+  "https://api.open-meteo.com/v1/forecast" +
+  "?latitude=-7.73306" +
+  "&longitude=113.12083" +
+  "&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,rain,showers,weather_code,cloud_cover,wind_speed_10m" +
+  "&temperature_unit=celsius" +
+  "&wind_speed_unit=kmh" +
+  "&timezone=Asia%2FJakarta";
 
 // =====================================
-// MEMUAT DATA PRAKIRAAN BMKG
+// ANALISIS KONDISI CUACA
+// =====================================
+
+function informasiCuaca(sekarang) {
+  const kode = Number(sekarang.weather_code);
+
+  const hujan = Math.max(
+    Number(sekarang.precipitation) || 0,
+    Number(sekarang.rain) || 0,
+    Number(sekarang.showers) || 0
+  );
+
+  const awan = Number(sekarang.cloud_cover);
+
+  // Badai petir hanya ditampilkan jika ada hujan terukur
+  if ([95, 96, 99].includes(kode) && hujan >= 0.1) {
+    return ["Hujan petir", "⛈️"];
+  }
+
+  // Kondisi hujan berdasarkan curah hujan
+  if (hujan >= 7.5) {
+    return ["Hujan lebat", "🌧️"];
+  }
+
+  if (hujan >= 2.5) {
+    return ["Hujan sedang", "🌧️"];
+  }
+
+  if (hujan >= 0.1) {
+    return ["Hujan ringan", "🌦️"];
+  }
+
+  // Jika tidak ada hujan, gunakan kondisi awan
+  if (Number.isFinite(awan)) {
+    if (awan <= 10) return ["Cerah", "☀️"];
+    if (awan <= 30) return ["Cerah berawan", "🌤️"];
+    if (awan <= 60) return ["Berawan sebagian", "⛅"];
+    if (awan <= 85) return ["Berawan", "☁️"];
+    return ["Mendung", "☁️"];
+  }
+
+  // Cadangan berdasarkan kode cuaca
+  const daftar = {
+    0: ["Cerah", "☀️"],
+    1: ["Cerah berawan", "🌤️"],
+    2: ["Berawan sebagian", "⛅"],
+    3: ["Berawan", "☁️"],
+    45: ["Kabut", "🌫️"],
+    48: ["Kabut tebal", "🌫️"]
+  };
+
+  return daftar[kode] || ["Kondisi tidak diketahui", "🌡️"];
+}
+
+// =====================================
+// MEMUAT DATA CUACA
 // =====================================
 
 async function muatCuaca() {
@@ -2550,59 +2616,24 @@ async function muatCuaca() {
     });
 
     if (!response.ok) {
-      throw new Error("Data BMKG tidak tersedia");
+      throw new Error("HTTP " + response.status);
     }
 
     const data = await response.json();
 
-    const daftarCuaca = (data.data || [])
-      .flatMap(item => item.cuaca || [])
-      .flat()
-      .filter(item => item.local_datetime);
-
-    if (!daftarCuaca.length) {
-      throw new Error("Prakiraan BMKG kosong");
+    if (!data.current) {
+      throw new Error("Data cuaca kosong");
     }
 
-    // Cari prakiraan yang waktunya paling dekat dengan sekarang
-    const sekarang = Date.now();
+    const sekarang = data.current;
+    const kondisi = informasiCuaca(sekarang);
 
-    const prakiraan = daftarCuaca
-      .map(item => ({
-        ...item,
-        selisih: Math.abs(
-          new Date(item.local_datetime).getTime() - sekarang
-        )
-      }))
-      .sort((a, b) => a.selisih - b.selisih)[0];
+    const suhu = Number(sekarang.temperature_2m);
+    const suhuTerasa = Number(sekarang.apparent_temperature);
+    const kelembapan = sekarang.relative_humidity_2m;
+    const angin = sekarang.wind_speed_10m;
 
-    const kondisi = prakiraan.weather_desc || "Tidak diketahui";
-    const suhu = Number(prakiraan.t);
-    const kelembapan = prakiraan.hu;
-    const angin = prakiraan.ws;
-
-    // Ikon berdasarkan deskripsi cuaca BMKG
-    const teks = kondisi.toLowerCase();
-
-    let ikon = "🌤️";
-
-    if (teks.includes("petir")) {
-      ikon = "⛈️";
-    } else if (teks.includes("hujan lebat")) {
-      ikon = "🌧️";
-    } else if (teks.includes("hujan")) {
-      ikon = "🌦️";
-    } else if (teks.includes("kabut")) {
-      ikon = "🌫️";
-    } else if (teks.includes("berawan")) {
-      ikon = "☁️";
-    } else if (teks.includes("cerah")) {
-      ikon = "☀️";
-    }
-
-    const waktuPrakiraan = new Date(
-      prakiraan.local_datetime
-    ).toLocaleTimeString("id-ID", {
+    const waktu = new Date().toLocaleTimeString("id-ID", {
       hour: "2-digit",
       minute: "2-digit",
       hour12: false,
@@ -2611,35 +2642,41 @@ async function muatCuaca() {
 
     konten.innerHTML = `
       <div class="weather-main">
-        <div class="weather-icon">${ikon}</div>
+        <div class="weather-icon">${kondisi[1]}</div>
         <div>
           <div class="weather-temp">
             ${Number.isFinite(suhu) ? Math.round(suhu) : "—"}°C
           </div>
-          <div class="weather-condition">${kondisi}</div>
+          <div class="weather-condition">
+            ${kondisi[0]}
+          </div>
         </div>
       </div>
 
       <div class="weather-detail">
-        <span>💧 Kelembapan: ${kelembapan ?? "—"}%</span>
-        <span>💨 Angin: ${angin ?? "—"} km/jam</span>
+        <span>🌡️ Terasa ${Number.isFinite(suhuTerasa) ? Math.round(suhuTerasa) : "—"}°C</span>
+        <span>💧 Kelembapan ${kelembapan ?? "—"}%</span>
+        <span>💨 Angin ${angin ?? "—"} km/jam</span>
       </div>
     `;
 
-    update.textContent =
-      "BMKG Bayeman • Prakiraan pukul " +
-      waktuPrakiraan + " WIB";
+    update.innerHTML =
+      "Sumber: <a href='https://open-meteo.com/' target='_blank' rel='noopener'>Open-Meteo</a> • " +
+      "Diperbarui " + waktu + " WIB";
+
+    console.log("Data cuaca Bayeman:", sekarang);
+    console.log("Analisis cuaca:", kondisi[0]);
 
   } catch (error) {
-    console.error("Kesalahan cuaca BMKG:", error);
+    console.error("Kesalahan cuaca:", error);
 
     konten.innerHTML = `
       <div class="weather-error">
-        Data cuaca BMKG belum tersedia
+        Data cuaca belum tersedia
       </div>
     `;
 
-    update.textContent = "Gagal mengambil data BMKG";
+    update.textContent = "Gagal mengambil data cuaca";
   }
 }
 
