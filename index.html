@@ -2653,15 +2653,11 @@ async function muatCuaca() {
         </div>
       </div>
 
-      <div class="weather-detail">
-        <span>🌡️ Terasa ${Number.isFinite(suhuTerasa) ? Math.round(suhuTerasa) : "—"}°C</span>
-        <span>💧 Kelembapan ${kelembapan ?? "—"}%</span>
-        <span>💨 Angin ${angin ?? "—"} km/jam</span>
-      </div>
+ 
     `;
 
     update.innerHTML =
-      "Sumber: <a href='https://open-meteo.com/' target='_blank' rel='noopener'>Open-Meteo</a> • " +
+      update.textContent = "Diperbarui " + waktu + " WIB";
       "Diperbarui " + waktu + " WIB";
 
     console.log("Data cuaca Bayeman:", sekarang);
